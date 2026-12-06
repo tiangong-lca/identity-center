@@ -85,7 +85,7 @@ const supportPaths = new Set([
   'identity-portal/tests/unit/security-dependency-patch.test.ts',
   'identity-portal/tests/unit/image-security-proof.test.ts',
   'identity-portal/tests/unit/auth-image-cleanup.test.ts',
-  '.github/workflows/auth-compatibility.yml', 'identity-portal/tests/unit/auth-compatibility-harness.test.ts',
+  '.github/workflows/auth-compatibility.yml', '.github/workflows/ci.yml', '.github/dependabot.yml', 'identity-portal/tests/unit/auth-compatibility-harness.test.ts',
   'identity-portal/tests/unit/catalog-qualification.test.ts', 'identity-portal/tests/unit/security-qualification.test.ts', 'identity-portal/tests/unit/security-behavior.test.ts',
   'identity-portal/tests/unit/database-cohort.test.ts',
   'identity-portal/tests/unit/ubuntu-mirror.test.ts',
