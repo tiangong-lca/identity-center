@@ -11,8 +11,8 @@ checkPaths:
   - GOAL.md
   - docs/implementation/README.md
   - docs/implementation/definition-of-done.md
-lastReviewedAt: 2026-11-27
-lastReviewedCommit: 555abc45faff6179fe82934bf72031b3977d4687
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: e3d6da8eb648ff5646f411473c5716e519fbab11
 lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
 ---
 

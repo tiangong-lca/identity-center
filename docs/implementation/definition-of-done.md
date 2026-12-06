@@ -10,8 +10,8 @@ whenToUpdate: 完成定义条目、验收标准或核对证据发生变化时更
 checkPaths:
   - docs/implementation/definition-of-done.md
   - GOAL.md
-lastReviewedAt: 2026-11-19
-lastReviewedCommit: 65a4de21e933e5c97f00d1a625889ae5713313b7
+lastReviewedAt: 2026-12-06
+lastReviewedCommit: e3d6da8eb648ff5646f411473c5716e519fbab11
 lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
 ---
 

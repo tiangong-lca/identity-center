@@ -98,7 +98,7 @@ it('requires both full UI suites and continuous zero errors in both security var
 })
 
 it('admits only exact security patch/support paths and rejects adjacent product paths', () => {
-  for (const file of [SECURITY_PATCH, 'identity-portal/scripts/security/monaco-purify-patch.mjs', 'identity-portal/tests/unit/security-dependency-patch.test.ts']) expect(() => securityChangedPathPolicy(file)).not.toThrow()
+  for (const file of [SECURITY_PATCH, 'identity-portal/scripts/security/monaco-purify-patch.mjs', 'identity-portal/tests/unit/security-dependency-patch.test.ts', '.github/workflows/ci.yml', '.github/dependabot.yml']) expect(() => securityChangedPathPolicy(file)).not.toThrow()
   for (const file of ['identity-portal/config/business-apps.yaml', 'identity-portal/drizzle.config.ts', 'identity-portal/new-product.ts', 'identity-portal/patches/unreviewed.patch', 'identity-portal/scripts/security/unreviewed.mjs']) expect(() => securityChangedPathPolicy(file)).toThrow('Unreviewed security qualification path')
 })
 
