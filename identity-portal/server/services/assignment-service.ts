@@ -1,11 +1,11 @@
 import { and, count, desc, eq, inArray } from 'drizzle-orm'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { buildPageResult, paginate, type PageParams } from '@/lib/db/pagination'
 import { ApiError, isApiError } from '@/lib/http/api-error'
 import { EVENT_TYPES } from '@/lib/sync/event-types'
 import { appendOutboxEvent } from '@/lib/sync/outbox'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
+import { actorOf } from './audit-actor'
 import type { ServiceContext } from './context'
 
 export type ApplicationAssignment = typeof schema.applicationAssignments.$inferSelect
@@ -20,17 +20,6 @@ export type RevokeResult = {
   assignment: ApplicationAssignment
   /** revoked=关键完成点达成;projection_failed=事实已撤但 KC 投影失败(L4 映射 502,重试兜底) */
   outcome: 'revoked' | 'projection_failed'
-}
-
-function actorOf() {
-  const c = getAuditContext()
-  return {
-    actorKeycloakSub: c?.actor?.keycloakSub ?? 'system',
-    actorEmail: c?.actor?.email,
-    requestId: c?.requestId,
-    traceId: c?.traceId,
-    operationId: c?.operationId,
-  }
 }
 
 export function createAssignmentService(ctx: ServiceContext) {

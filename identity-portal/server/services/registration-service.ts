@@ -1,6 +1,5 @@
 import { and, count, desc, eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { defaultEmailVerified } from '@/lib/config/email'
 import { buildPageResult, paginate, type PageParams } from '@/lib/db/pagination'
 import { ApiError, isApiError } from '@/lib/http/api-error'
@@ -10,6 +9,7 @@ import { appendOutboxEvent } from '@/lib/sync/outbox'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
 import { createAppRoleAssignmentService } from './app-role-assignment-service'
 import { createAssignmentService } from './assignment-service'
+import { actorOf } from './audit-actor'
 import type { ServiceContext } from './context'
 
 export type RegistrationRequest = typeof schema.registrationRequests.$inferSelect
@@ -38,17 +38,6 @@ export async function validateRequestedAccess(
         throw new ApiError('VALIDATION_ERROR', `角色不属于该应用: ${entry.applicationCode}/${entry.roleCode}`)
       }
     }
-  }
-}
-
-function actorOf() {
-  const c = getAuditContext()
-  return {
-    actorKeycloakSub: c?.actor?.keycloakSub ?? 'system',
-    actorEmail: c?.actor?.email,
-    requestId: c?.requestId,
-    traceId: c?.traceId,
-    operationId: c?.operationId,
   }
 }
 

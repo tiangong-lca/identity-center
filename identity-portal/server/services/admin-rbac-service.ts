@@ -1,20 +1,9 @@
 import { and, eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { ApiError } from '@/lib/http/api-error'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
+import { actorOf } from './audit-actor'
 import type { ServiceContext } from './context'
-
-function actorOf() {
-  const c = getAuditContext()
-  return {
-    actorKeycloakSub: c?.actor?.keycloakSub ?? 'system',
-    actorEmail: c?.actor?.email,
-    requestId: c?.requestId,
-    traceId: c?.traceId,
-    operationId: c?.operationId,
-  }
-}
 
 export function createAdminRbacService(ctx: ServiceContext) {
   const audit = createAuditLogRepository(ctx.db)

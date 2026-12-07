@@ -1,13 +1,13 @@
 import { and, desc, eq, ne } from 'drizzle-orm'
 import { ZodError } from 'zod'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { computeCatalogDiff, hasChanges, type CatalogDiff } from '@/lib/catalog/diff'
 import { scanForPlaintextSecrets } from '@/lib/catalog/secret-scan'
 import { parseCatalogYaml, renderCatalogYaml, toCatalogApps } from '@/lib/catalog/serialize'
 import type { CatalogDoc } from '@/lib/catalog/schema'
 import { ApiError } from '@/lib/http/api-error'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
+import { actorOf } from './audit-actor'
 import { materializeCatalog } from './catalog-materialize'
 import { createCatalogReconcileService, countActiveAssignments, type ReconcileReport } from './catalog-reconcile-service'
 import type { ServiceContext } from './context'
@@ -27,17 +27,6 @@ function parseCatalogYamlOrThrow(yaml: string, source?: ApplyInput['source']): C
     }
     const message = error instanceof Error ? error.message : String(error)
     throw new ApiError('VALIDATION_ERROR', `catalog YAML 解析失败: ${message}`)
-  }
-}
-
-function actorOf() {
-  const c = getAuditContext()
-  return {
-    actorKeycloakSub: c?.actor?.keycloakSub ?? 'system',
-    actorEmail: c?.actor?.email,
-    requestId: c?.requestId,
-    traceId: c?.traceId,
-    operationId: c?.operationId,
   }
 }
 

@@ -1,10 +1,10 @@
 import { and, eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { ApiError } from '@/lib/http/api-error'
 import { EVENT_TYPES } from '@/lib/sync/event-types'
 import { appendOutboxEvent } from '@/lib/sync/outbox'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
+import { actorOf } from './audit-actor'
 import type { ServiceContext } from './context'
 
 export type ApplicationUserRole = typeof schema.applicationUserRoles.$inferSelect
@@ -16,17 +16,6 @@ export type AssignRoleInput = {
   scopeType?: 'global' | 'tenant' | 'org' | 'team' | 'project'
   scopeId?: string
   source?: string
-}
-
-function actorOf() {
-  const c = getAuditContext()
-  return {
-    actorKeycloakSub: c?.actor?.keycloakSub ?? 'system',
-    actorEmail: c?.actor?.email,
-    requestId: c?.requestId,
-    traceId: c?.traceId,
-    operationId: c?.operationId,
-  }
 }
 
 /**

@@ -12,7 +12,7 @@ checkPaths:
   - identity-portal/lib/auth/**
   - identity-portal/app/api/auth/**
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
+lastReviewedCommit: b30fb1ddc5e398b654740973dda8eb4d90a7ddf6
 ---
 
 # 03. 身份认证与会话设计
