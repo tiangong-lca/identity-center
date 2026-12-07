@@ -13,7 +13,7 @@ export async function loadGrants(db: ServiceDb, keycloakSub: string): Promise<Ad
   const user = await db.query.portalUsers.findFirst({
     where: eq(schema.portalUsers.keycloakSub, keycloakSub),
   })
-  if (!user) return []
+  if (!user || user.status !== 'active') return []
 
   const bindings = await db.query.adminUserRoles.findMany({
     where: eq(schema.adminUserRoles.portalUserId, user.id),

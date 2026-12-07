@@ -14,10 +14,12 @@ export const outboxEvents = pgTable(
     payload: jsonb('payload').notNull(),
     traceId: text('trace_id'),
     operationId: text('operation_id'),
-    /** pending | published | failed */
+    /** pending | processing | published | failed */
     status: text('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
     lastError: text('last_error'),
+    /** processing 租约过期时间(超时后可被其他实例回收) */
+    leaseExpiresAt: timestamp('lease_expires_at', { withTimezone: true }),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -35,11 +37,13 @@ export const webhookDeliveries = pgTable(
     eventId: text('event_id').notNull(),
     eventType: text('event_type').notNull(),
     payload: jsonb('payload').notNull(),
-    /** pending | delivered | failed | dead */
+    /** pending | processing | delivered | failed | dead */
     status: text('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
     lastError: text('last_error'),
     nextRetryAt: timestamp('next_retry_at', { withTimezone: true }),
+    /** processing 租约过期时间(超时后可被其他实例回收) */
+    leaseExpiresAt: timestamp('lease_expires_at', { withTimezone: true }),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }),
     ...timestamps(),
   },
@@ -63,6 +67,8 @@ export const deadLetterEvents = pgTable(
     consumer: text('consumer'),
     error: text('error'),
     attempts: integer('attempts').notNull().default(0),
+    /** 自动重放计数(达上限后停止自动重放,保留 resolved_at IS NULL 供人工处理) */
+    autoRetryCount: integer('auto_retry_count').notNull().default(0),
     traceId: text('trace_id'),
     operationId: text('operation_id'),
     createdAt: createdAt(),

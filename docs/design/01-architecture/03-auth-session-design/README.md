@@ -1,3 +1,20 @@
+---
+docType: design-doc
+scope: repo
+status: active
+authoritative: true
+owner: identity-center
+language: zh
+whenToUse: 需要了解统一身份平台的 OIDC 认证、会话管理、登出吊销或降级策略时阅读本文档。
+whenToUpdate: 认证协议、会话模型、登出吊销机制或降级策略发生变化时更新本文档。
+checkPaths:
+  - docs/design/01-architecture/03-auth-session-design/README.md
+  - identity-portal/lib/auth/**
+  - identity-portal/app/api/auth/**
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
+---
+
 # 03. 身份认证与会话设计
 
 ## 1. 目标

@@ -10,8 +10,8 @@ whenToUpdate: API 设计原则、响应信封或错误分类发生变化时更�
 checkPaths:
   - docs/design/02-application/02-api-design/README.md
   - docs/references/openapi.yaml
-lastReviewedAt: 2026-07-07
-lastReviewedCommit: a376b16
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 ---
 
 # 07. API 设计

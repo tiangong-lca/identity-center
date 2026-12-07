@@ -10,8 +10,8 @@ whenToUpdate: Update when the managed nextjs-agent-rules block changes or portal
 checkPaths:
   - identity-portal/AGENTS.md
   - identity-portal/CLAUDE.md
-lastReviewedAt: 2026-11-19
-lastReviewedCommit: 65a4de21e933e5c97f00d1a625889ae5713313b7
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
 ---
 

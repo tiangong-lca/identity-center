@@ -135,11 +135,14 @@ export function createAppRoleAssignmentService(ctx: ServiceContext) {
       return row
     },
 
-    async revoke(assignmentId: string): Promise<ApplicationUserRole> {
+    async revoke(applicationId: string, assignmentId: string): Promise<ApplicationUserRole> {
       const existing = await ctx.db.query.applicationUserRoles.findFirst({
         where: eq(schema.applicationUserRoles.id, assignmentId),
       })
-      if (!existing || existing.status !== 'active') {
+      if (!existing || existing.applicationId !== applicationId) {
+        throw new ApiError('NOT_FOUND', '角色分配记录不存在')
+      }
+      if (existing.status !== 'active') {
         throw new ApiError('CONFLICT', '不存在生效中的角色分配')
       }
       const role = await ctx.db.query.applicationRoles.findFirst({
@@ -155,7 +158,12 @@ export function createAppRoleAssignmentService(ctx: ServiceContext) {
         const [saved] = await tx
           .update(schema.applicationUserRoles)
           .set({ status: 'revoked', projectionStatus: 'pending', updatedAt: new Date() })
-          .where(eq(schema.applicationUserRoles.id, assignmentId))
+          .where(
+            and(
+              eq(schema.applicationUserRoles.id, assignmentId),
+              eq(schema.applicationUserRoles.applicationId, applicationId),
+            ),
+          )
           .returning()
         await appendOutboxEvent(tx, {
           eventType: EVENT_TYPES.ROLE_REVOKED,

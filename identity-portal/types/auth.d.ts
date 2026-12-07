@@ -19,5 +19,7 @@ declare module 'next-auth/jwt' {
     keycloakSub?: string
     roles?: string[]
     idToken?: string
+    /** 门户登录签发毫秒时间戳(用于与 oidc:revoked:{sub} 比较,不删除吊销键) */
+    issuedAt?: number
   }
 }

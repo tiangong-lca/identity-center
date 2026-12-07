@@ -10,8 +10,8 @@ whenToUpdate: 同步机制、事件类型、事件契约、重试/死信策略�
 checkPaths:
   - docs/design/02-application/03-sync-event-design/README.md
   - docs/design/01-architecture/01-overall-architecture/README.md
-lastReviewedAt: 2026-07-08
-lastReviewedCommit: 01067284a33e5ae22f79009dc451d7fe91de0fc6
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 ---
 
 # 08. 同步与事件设计

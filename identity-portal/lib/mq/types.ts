@@ -17,8 +17,12 @@ export type ConsumeHandler = (message: MqMessage) => Promise<void>
 export type ConsumeOptions = {
   /** 消费者标识,用于幂等表 (event_id, consumer) */
   consumer: string
-  /** handler 抛错时是否重新入队(默认 false → 丢弃,由对账/死信兜底) */
+  /** handler 抛错时是否重新入队(默认 false → 路由至死信交换机 DLX,不静默丢弃) */
   requeueOnError?: boolean
+  /** 解析或 handler 失败时的回调(用于记录错误日志与落库 dead_letter_events) */
+  onError?: (error: unknown, message: MqMessage | null, rawBody: string) => void | Promise<void>
+  /** 消费通道或连接异常断开时的通知(供 worker 重建或非零退出重启) */
+  onDisconnect?: (reason: string) => void
 }
 
 export type MqAdapter = {

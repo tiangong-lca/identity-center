@@ -1,3 +1,20 @@
+---
+docType: design-doc
+scope: repo
+status: active
+authoritative: true
+owner: identity-center
+language: zh
+whenToUse: 需要了解统一身份主键、应用准入、应用角色分配或管理后台三层 RBAC 权限模型时阅读本文档。
+whenToUpdate: 身份主键约定、应用准入/角色模型或管理后台 RBAC 权限模型发生变化时更新本文档。
+checkPaths:
+  - docs/design/01-architecture/04-user-permission-model/README.md
+  - identity-portal/lib/permissions/**
+  - identity-portal/server/policies/**
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
+---
+
 # 04. 用户与权限模型设计
 
 ## 1. 目标

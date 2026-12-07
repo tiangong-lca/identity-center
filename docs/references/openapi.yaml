@@ -1,5 +1,5 @@
-lastReviewedAt: "2026-07-07"
-lastReviewedCommit: "a376b16"
+lastReviewedAt: "2026-12-07"
+lastReviewedCommit: "3e38bd47ae65806b51927333778f3989ba69b7d4"
 openapi: 3.0.3
 info:
   title: 统一身份平台管理接口
@@ -75,7 +75,7 @@ paths:
     get: { tags: [applications], summary: 角色分配列表(role:read), parameters: [{ $ref: "#/components/parameters/Id" }], responses: { "200": { $ref: "#/components/responses/Ok" } } }
     post: { tags: [applications], summary: 分配角色(app:assign;需先有准入;业务侧投影走 Webhook), parameters: [{ $ref: "#/components/parameters/Id" }], requestBody: { content: { application/json: { schema: { type: object, required: [applicationRoleId, portalUserId], properties: { applicationRoleId: { type: string }, portalUserId: { type: string }, scopeType: { enum: [global, tenant, org, team, project] }, scopeId: { type: string } } } } } }, responses: { "201": { $ref: "#/components/responses/Ok" }, "409": { $ref: "#/components/responses/Error" } } }
   /api/admin/applications/{id}/role-assignments/{assignmentId}:
-    delete: { tags: [applications], summary: 撤销角色(app:revoke), parameters: [{ $ref: "#/components/parameters/Id" }, { name: assignmentId, in: path, required: true, schema: { type: string } }], responses: { "200": { $ref: "#/components/responses/Ok" } } }
+    delete: { tags: [applications], summary: 撤销角色(app:revoke;校验角色分配归属当前应用), parameters: [{ $ref: "#/components/parameters/Id" }, { name: assignmentId, in: path, required: true, schema: { type: string } }], responses: { "200": { $ref: "#/components/responses/Ok" }, "404": { $ref: "#/components/responses/Error" }, "409": { $ref: "#/components/responses/Error" } } }
 
   /api/admin/platform-organizations:
     get: { tags: [organizations], summary: 组织列表(org:read), responses: { "200": { $ref: "#/components/responses/Ok" } } }

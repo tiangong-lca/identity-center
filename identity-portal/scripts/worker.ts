@@ -11,7 +11,11 @@ import { getKeycloakAdmin } from '@/lib/keycloak/admin-client'
 import { createRabbitMqAdapter } from '@/lib/mq/rabbitmq-adapter'
 import { ALL_EVENT_TOPICS } from '@/lib/sync/event-types'
 import { dispatchOutboxEvents } from '@/server/jobs/dispatch-outbox-events'
-import { deliverDueWebhooks, enqueueWebhookDeliveries } from '@/server/jobs/deliver-webhooks'
+import {
+  deliverDueWebhooks,
+  enqueueWebhookDeliveries,
+  recordConsumerDeadLetter,
+} from '@/server/jobs/deliver-webhooks'
 import { projectKeycloakAssignments } from '@/server/jobs/project-assignments'
 import { reconcileApplicationProjections, reconcileKeycloakUsers } from '@/server/jobs/reconcile'
 import { reconcileCatalog } from '@/server/jobs/reconcile-catalog'
@@ -38,14 +42,23 @@ async function main() {
   const mq = createRabbitMqAdapter(process.env.RABBITMQ_URL ?? 'amqp://identity:identity@localhost:5672')
   const ctx: JobContext = { db: dbClient.db, mq, keycloak: getKeycloakAdmin() }
 
-  // 1) MQ 事件消费:webhook 扇出(sync-application-assignments 的事件驱动触发也在此)
+  // 1) MQ 事件消费:webhook 扇出(失败落库 dead_letter_events + DLX 兜底;通道异常断开时非零退出由编排重启)
   const stopConsumer = await mq.consume(
     'identity.webhook-fanout',
     [...ALL_EVENT_TOPICS],
     async (message) => {
       await enqueueWebhookDeliveries(ctx, message)
     },
-    { consumer: 'webhook-fanout' },
+    {
+      consumer: 'webhook-fanout',
+      onError: async (error, message, rawBody) => {
+        await recordConsumerDeadLetter(ctx, 'webhook-fanout', error, message, rawBody)
+      },
+      onDisconnect: (reason) => {
+        console.error(`[worker] RabbitMQ 消费断开(${reason}),退出进程交由容器编排重启`)
+        process.exit(1)
+      },
+    },
   )
 
   // 2) BullMQ 定时任务

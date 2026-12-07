@@ -1,8 +1,10 @@
 import { eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
 import { getAuditContext } from '@/lib/audit/context'
+import { recordSubjectRevocation } from '@/lib/auth/revocation'
 import { defaultEmailVerified } from '@/lib/config/email'
 import { ApiError } from '@/lib/http/api-error'
+import { getRedis } from '@/lib/rate-limit/redis'
 import { EVENT_TYPES } from '@/lib/sync/event-types'
 import { appendOutboxEvent } from '@/lib/sync/outbox'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
@@ -121,9 +123,15 @@ export function createUserService(ctx: ServiceContext) {
         return row
       })
 
-      await ctx.keycloak.logoutUserSessions(user.keycloakUserId).catch(() => {
-        // 会话登出失败不阻断禁用(token TTL + 业务侧校验兜底),记入审计 failure reason
+      await ctx.keycloak.logoutUserSessions(user.keycloakUserId).catch((err) => {
+        // 会话登出失败不阻断禁用(本地 Redis 吊销时间戳 + 权限层 status 校验兜底)
+        console.warn(`[user-service] Keycloak 登出用户会话失败 sub=${user.keycloakSub}:`, err)
       })
+      if (process.env.REDIS_URL) {
+        await recordSubjectRevocation(getRedis(), user.keycloakSub).catch((err) => {
+          console.warn(`[user-service] 写入本地会话吊销标记失败 sub=${user.keycloakSub}:`, err)
+        })
+      }
       await audit(ctx).append({
         ...actorOf(),
         action: 'user.disable',

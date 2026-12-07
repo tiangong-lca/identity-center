@@ -1,7 +1,7 @@
 version: 1
 layout: repo
-lastReviewedAt: "2026-12-06"
-lastReviewedCommit: "e3d6da8eb648ff5646f411473c5716e519fbab11"
+lastReviewedAt: "2026-12-07"
+lastReviewedCommit: "3e38bd47ae65806b51927333778f3989ba69b7d4"
 lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
 
 # Repo-local docpact governance for identity-center.
@@ -328,6 +328,8 @@ rules:
         kind: auth-ui
       - path: identity-portal/app/api/auth/**
         kind: auth-api
+      - path: identity-portal/types/auth.d.ts
+        kind: auth-types
       - path: identity-portal/deploy/keycloak/**
         kind: keycloak-config
     requiredDocs:
@@ -346,6 +348,8 @@ rules:
     triggers:
       - path: identity-portal/app/api/**
         kind: api-endpoint
+      - path: docs/references/openapi.yaml
+        kind: api-contract
     requiredDocs:
       - path: .docpact/config.yaml
         mode: review_or_update
@@ -362,6 +366,8 @@ rules:
         kind: data-schema
       - path: identity-portal/lib/db/**
         kind: db-adapter
+      - path: identity-portal/server/repositories/**
+        kind: repository
       - path: identity-portal/drizzle.config.ts
         kind: orm-config
       - path: identity-portal/lib/catalog/**
@@ -376,6 +382,10 @@ rules:
         kind: seed-bootstrap
       - path: identity-portal/scripts/seed/**
         kind: seed-data
+      - path: docs/references/kingbasees-compatibility-conventions.md
+        kind: db-compatibility-reference
+      - path: docs/references/kingbasees-environment.md
+        kind: db-compatibility-reference
     requiredDocs:
       - path: .docpact/config.yaml
         mode: review_or_update

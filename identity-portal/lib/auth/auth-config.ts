@@ -1,6 +1,11 @@
 import type { NextAuthConfig } from 'next-auth'
 import Keycloak from 'next-auth/providers/keycloak'
 import { terminateKeycloakSession } from './end-session'
+import {
+  isTokenRevoked,
+  resolveNewTokenIssuedAtMs,
+  subjectRevocationKey,
+} from './revocation'
 import { getRedis } from '@/lib/rate-limit/redis'
 
 const BASE_URL = process.env.KEYCLOAK_BASE_URL ?? 'http://localhost:8080'
@@ -47,18 +52,22 @@ export const authConfig: NextAuthConfig = {
         token.keycloakSub = (profile?.sub as string) ?? token.sub
         token.roles = parseRealmRoles(account.access_token)
         token.idToken = account.id_token
-        // 新登录:清除可能残留的历史吊销标记(上一次 backchannel logout 的遗留)
+        // 新登录:保留历史吊销时间戳不删除,仅赋予晚于 revokedAt 的 issuedAt,确保登出前签发的旧 Cookie 永久作废
         const sub = token.keycloakSub
-        if (sub) {
-          await getRedis().del(`oidc:revoked:${sub}`)
-        }
+        token.issuedAt = sub ? await resolveNewTokenIssuedAtMs(getRedis(), sub) : Date.now()
         return token
       }
-      // 会话轮询:检查 Keycloak 是否已通过 backchannel logout 吊销该会话
+      // 会话轮询:比对 token 签发时间与 Redis 吊销时间戳(SID-only 范围仍由 #35 单独跟踪)
       const keycloakSub = token.keycloakSub
       if (keycloakSub) {
-        const revoked = await getRedis().exists(`oidc:revoked:${keycloakSub}`)
-        if (revoked) {
+        const revokedRaw = await getRedis().get(subjectRevocationKey(keycloakSub))
+        const hasExplicitIssuedAt = typeof token.issuedAt === 'number'
+        const issuedAtMs = hasExplicitIssuedAt
+          ? token.issuedAt
+          : typeof token.iat === 'number'
+            ? token.iat * 1000
+            : undefined
+        if (isTokenRevoked(issuedAtMs, revokedRaw, hasExplicitIssuedAt)) {
           return null
         }
       }

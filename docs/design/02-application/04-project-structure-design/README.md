@@ -10,8 +10,8 @@ whenToUpdate: 目录结构、分层原则或推荐依赖边界发生变化时更
 checkPaths:
   - docs/design/02-application/04-project-structure-design/README.md
   - docs/design/01-architecture/01-overall-architecture/README.md
-lastReviewedAt: 2026-07-07
-lastReviewedCommit: 3cba77d
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 ---
 
 # 12. 项目结构设计

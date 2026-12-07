@@ -97,7 +97,7 @@ describe('L3 注册/角色/组织/RBAC(真实 PG + Keycloak)', () => {
     })
     expect(events.length).toBe(1)
 
-    const revoked = await roles.revoke(assigned.id)
+    const revoked = await roles.revoke(app.id, assigned.id)
     expect(revoked.status).toBe('revoked')
   })
 
