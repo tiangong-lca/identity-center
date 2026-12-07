@@ -6,6 +6,8 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-identity}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:-keycloak}
     ports:
       - "127.0.0.1:15432:5432"
     volumes:

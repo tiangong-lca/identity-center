@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { and, count, desc, eq, type SQL } from 'drizzle-orm'
+import { and, count, desc, eq, sql, type SQL } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import * as schema from '@/db/schema'
 import { buildPageResult, paginate, type PageParams, type PageResult } from '@/lib/db/pagination'
@@ -43,18 +43,28 @@ export function computeRecordHash(previousHash: string | null, record: AppendAud
 export function createAuditLogRepository(db: Db) {
   return {
     async append(entry: AppendAuditLog): Promise<AuditLog> {
-      // 事务内取链尾,保证链连续(并发下由事务顺序化)
+      // 事务级咨询锁串行化链尾读取与写入,防止 Read Committed 并发导致哈希链分叉;
+      // 持锁后按单调递增的 createdAt 落库,避免先 BEGIN 后拿锁的事务产生乱序时间戳。
       return db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(1953066092, 1)`)
         const [last] = await tx
-          .select({ recordHash: schema.auditLogs.recordHash })
+          .select({
+            recordHash: schema.auditLogs.recordHash,
+            createdAt: schema.auditLogs.createdAt,
+          })
           .from(schema.auditLogs)
           .orderBy(desc(schema.auditLogs.createdAt), desc(schema.auditLogs.id))
           .limit(1)
         const previousHash = last?.recordHash ?? null
         const recordHash = computeRecordHash(previousHash, entry)
+        const now = new Date()
+        const createdAt =
+          last?.createdAt && now.getTime() <= last.createdAt.getTime()
+            ? new Date(last.createdAt.getTime() + 1)
+            : now
         const [row] = await tx
           .insert(schema.auditLogs)
-          .values({ ...entry, previousHash, recordHash })
+          .values({ ...entry, previousHash, recordHash, createdAt })
           .returning()
         return row
       })

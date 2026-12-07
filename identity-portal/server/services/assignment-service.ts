@@ -194,16 +194,30 @@ export function createAssignmentService(ctx: ServiceContext) {
         const [updated] = await ctx.db
           .update(schema.applicationAssignments)
           .set({ projectionStatus: 'projected', projectedAt: new Date(), lastProjectionError: null })
-          .where(eq(schema.applicationAssignments.id, assignment.id))
+          .where(
+            and(
+              eq(schema.applicationAssignments.id, assignment.id),
+              eq(schema.applicationAssignments.status, assignment.status),
+              eq(schema.applicationAssignments.updatedAt, assignment.updatedAt),
+            ),
+          )
           .returning()
-        projection = 'projected'
-        assignment.projectionStatus = updated.projectionStatus
+        if (updated) {
+          projection = 'projected'
+          assignment.projectionStatus = updated.projectionStatus
+        }
       } catch (error) {
         const message = isApiError(error) ? error.message : String(error)
         await ctx.db
           .update(schema.applicationAssignments)
           .set({ projectionStatus: 'failed', lastProjectionError: message })
-          .where(eq(schema.applicationAssignments.id, assignment.id))
+          .where(
+            and(
+              eq(schema.applicationAssignments.id, assignment.id),
+              eq(schema.applicationAssignments.status, assignment.status),
+              eq(schema.applicationAssignments.updatedAt, assignment.updatedAt),
+            ),
+          )
       }
 
       await audit.append({
@@ -263,14 +277,26 @@ export function createAssignmentService(ctx: ServiceContext) {
         await ctx.db
           .update(schema.applicationAssignments)
           .set({ projectionStatus: 'projected', projectedAt: new Date(), lastProjectionError: null })
-          .where(eq(schema.applicationAssignments.id, assignment.id))
+          .where(
+            and(
+              eq(schema.applicationAssignments.id, assignment.id),
+              eq(schema.applicationAssignments.status, assignment.status),
+              eq(schema.applicationAssignments.updatedAt, assignment.updatedAt),
+            ),
+          )
         outcome = 'revoked'
       } catch (error) {
         const message = isApiError(error) ? error.message : String(error)
         await ctx.db
           .update(schema.applicationAssignments)
           .set({ projectionStatus: 'failed', lastProjectionError: message })
-          .where(eq(schema.applicationAssignments.id, assignment.id))
+          .where(
+            and(
+              eq(schema.applicationAssignments.id, assignment.id),
+              eq(schema.applicationAssignments.status, assignment.status),
+              eq(schema.applicationAssignments.updatedAt, assignment.updatedAt),
+            ),
+          )
         outcome = 'projection_failed'
       }
 

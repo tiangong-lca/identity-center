@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { recordSubjectRevocation, REVOCATION_TTL_SECONDS } from '@/lib/auth/revocation'
 import { getRedis } from '@/lib/rate-limit/redis'
 
 /**
@@ -15,9 +16,6 @@ const ISSUER = `${BASE_URL}/realms/${REALM}`
 const JWKS = createRemoteJWKSet(
   new URL(`${ISSUER}/protocol/openid-connect/certs`),
 )
-
-/** 吊销标记 TTL:30 天,与 NextAuth 默认 JWT maxAge 对齐 */
-const REVOCATION_TTL_SECONDS = 2592000
 
 interface LogoutTokenClaims {
   iss?: string
@@ -90,14 +88,14 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400 })
   }
 
-  // 8. 写入 Redis 吊销标记(优先用 sub,缺失则用 sid 命名空间)
+  // 8. 写入 Redis 吊销时间戳(优先用 sub,缺失则用 sid 命名空间;SID-only 会话拒绝仍由 #35 跟踪)
   const redis = getRedis()
   if (sub) {
-    await redis.set(`oidc:revoked:${sub}`, '1', 'EX', REVOCATION_TTL_SECONDS)
+    await recordSubjectRevocation(redis, sub)
   } else if (sid) {
     await redis.set(
       `oidc:revoked:sid:${sid}`,
-      '1',
+      String(Date.now()),
       'EX',
       REVOCATION_TTL_SECONDS,
     )

@@ -11,8 +11,8 @@ checkPaths:
   - docs/references/kingbasees-environment.md
   - docs/references/kingbasees-compatibility-conventions.md
   - docs/implementation/decisions.md
-lastReviewedAt: 2026-07-07
-lastReviewedCommit: 3cba77d
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 ---
 
 # KingbaseES 开发环境结论(2026-07-02)

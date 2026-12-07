@@ -1,3 +1,20 @@
+---
+docType: design-doc
+scope: repo
+status: active
+authoritative: true
+owner: identity-center
+language: zh
+whenToUse: 需要了解 Keycloak realm、client、角色、MFA、邮件或环境隔离配置时阅读本文档。
+whenToUpdate: Keycloak realm/client/角色配置或环境隔离约定发生变化时更新本文档。
+checkPaths:
+  - docs/design/01-architecture/05-keycloak-configuration-design/README.md
+  - identity-portal/lib/keycloak/**
+  - identity-portal/deploy/keycloak/**
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
+---
+
 # 05. Keycloak 配置设计
 
 ## 1. 目标

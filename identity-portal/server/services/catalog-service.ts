@@ -13,9 +13,12 @@ import { createCatalogReconcileService, countActiveAssignments, type ReconcileRe
 import type { ServiceContext } from './context'
 
 /** parseCatalogYaml 的语法/schema 错误 → ApiError('VALIDATION_ERROR')(YAMLException/ZodError 不应以 500 兜底透出) */
-function parseCatalogYamlOrThrow(yaml: string): CatalogDoc {
+function parseCatalogYamlOrThrow(yaml: string, source?: ApplyInput['source']): CatalogDoc {
   try {
-    return parseCatalogYaml(yaml)
+    // 仅 CLI 与历史版本回滚(import)允许在白名单内展开 ${ENV};Web 控制台来源一律禁止展开
+    return parseCatalogYaml(yaml, process.env, {
+      allowEnvInterpolation: source === 'cli' || source === 'import',
+    })
   } catch (error) {
     if (error instanceof ZodError) {
       throw new ApiError('VALIDATION_ERROR', 'catalog YAML 校验失败', {
@@ -63,7 +66,7 @@ export function createCatalogService(ctx: ServiceContext) {
     },
 
     async apply(input: ApplyInput): Promise<ApplyResult> {
-      const doc = parseCatalogYamlOrThrow(input.yaml) // 语法/schema/业务(唯一性)校验;失败 → ApiError('VALIDATION_ERROR')
+      const doc = parseCatalogYamlOrThrow(input.yaml, input.source) // 语法/schema/业务(唯一性)校验;失败 → ApiError('VALIDATION_ERROR')
       const secretFindings = scanForPlaintextSecrets(doc)
       if (secretFindings.length > 0) {
         throw new ApiError('VALIDATION_ERROR', 'catalog YAML 疑似含明文密钥(应改用 secretRef)', {

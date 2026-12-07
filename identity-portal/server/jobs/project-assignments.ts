@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import * as schema from '@/db/schema'
 import type { JobContext, JobResult } from './types'
 
@@ -28,22 +28,57 @@ export async function projectAssignment(ctx: JobContext, assignment: Assignment)
 
 /**
  * Keycloak 投影重试任务:扫 projection_status ∈ {pending, failed} 的准入,
- * 重放投影;成功→projected,失败→failed(保留错误供告警)。
+ * 每次投影前重读最新事实,写回时以 (status, updatedAt) 乐观并发守卫防止旧快照覆盖并发撤销;
+ * 若在投影期间发生并发状态翻转(如 active → revoked),立即按最新状态补偿投影避免误授残留。
  */
 export async function projectKeycloakAssignments(ctx: JobContext): Promise<JobResult> {
-  const rows = await ctx.db.query.applicationAssignments.findMany({
+  const candidates = await ctx.db.query.applicationAssignments.findMany({
     where: inArray(schema.applicationAssignments.projectionStatus, ['pending', 'failed']),
     limit: 200,
   })
   let processed = 0
   let failed = 0
-  for (const row of rows) {
+  for (const candidate of candidates) {
+    const latest = await ctx.db.query.applicationAssignments.findFirst({
+      where: eq(schema.applicationAssignments.id, candidate.id),
+    })
+    if (!latest || (latest.projectionStatus !== 'pending' && latest.projectionStatus !== 'failed')) {
+      continue
+    }
     try {
-      await projectAssignment(ctx, row)
-      await ctx.db
+      await projectAssignment(ctx, latest)
+      const updated = await ctx.db
         .update(schema.applicationAssignments)
         .set({ projectionStatus: 'projected', projectedAt: new Date(), lastProjectionError: null })
-        .where(eq(schema.applicationAssignments.id, row.id))
+        .where(
+          and(
+            eq(schema.applicationAssignments.id, latest.id),
+            eq(schema.applicationAssignments.status, latest.status),
+            eq(schema.applicationAssignments.updatedAt, latest.updatedAt),
+          ),
+        )
+        .returning({ id: schema.applicationAssignments.id })
+
+      if (updated.length === 0) {
+        // 并发期间事实已被修改(例如管理员撤销了刚准备授予的准入),立即按最新事实重投影避免旧授予残留
+        const current = await ctx.db.query.applicationAssignments.findFirst({
+          where: eq(schema.applicationAssignments.id, latest.id),
+        })
+        if (current && current.status !== latest.status) {
+          await projectAssignment(ctx, current)
+          await ctx.db
+            .update(schema.applicationAssignments)
+            .set({ projectionStatus: 'projected', projectedAt: new Date(), lastProjectionError: null })
+            .where(
+              and(
+                eq(schema.applicationAssignments.id, current.id),
+                eq(schema.applicationAssignments.status, current.status),
+                eq(schema.applicationAssignments.updatedAt, current.updatedAt),
+              ),
+            )
+        }
+        continue
+      }
       processed++
     } catch (error) {
       failed++
@@ -53,7 +88,13 @@ export async function projectKeycloakAssignments(ctx: JobContext): Promise<JobRe
           projectionStatus: 'failed',
           lastProjectionError: error instanceof Error ? error.message : String(error),
         })
-        .where(eq(schema.applicationAssignments.id, row.id))
+        .where(
+          and(
+            eq(schema.applicationAssignments.id, latest.id),
+            eq(schema.applicationAssignments.status, latest.status),
+            eq(schema.applicationAssignments.updatedAt, latest.updatedAt),
+          ),
+        )
     }
   }
   return { processed, failed }

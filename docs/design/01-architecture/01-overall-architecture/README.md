@@ -11,8 +11,8 @@ checkPaths:
   - docs/design/01-architecture/01-overall-architecture/README.md
   - docs/design/02-application/03-sync-event-design/README.md
   - docs/design/02-application/04-project-structure-design/README.md
-lastReviewedAt: 2026-07-08
-lastReviewedCommit: 01067284a33e5ae22f79009dc451d7fe91de0fc6
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 ---
 
 # 统一身份平台整体设计

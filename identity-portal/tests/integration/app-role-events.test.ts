@@ -81,7 +81,7 @@ describe('application.role.* 事件 payload 含 applicationCode(真实 PG)', () 
       scopeType: 'global',
     })
 
-    await createAppRoleAssignmentService(ctx).revoke(assigned.id)
+    await createAppRoleAssignmentService(ctx).revoke(applicationId, assigned.id)
     const revoked = await tdb.db.query.outboxEvents.findMany({
       where: eq(schema.outboxEvents.eventType, 'application.role.revoked'),
     })

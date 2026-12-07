@@ -10,8 +10,8 @@ whenToUpdate: KingbaseES 兼容约定或数据层强制规范发生变化时更�
 checkPaths:
   - docs/references/kingbasees-compatibility-conventions.md
   - docs/references/kingbasees-environment.md
-lastReviewedAt: 2026-07-07
-lastReviewedCommit: 3cba77d
+lastReviewedAt: 2026-12-07
+lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
 ---
 
 # KingbaseES 兼容约定(数据层强制规范)
