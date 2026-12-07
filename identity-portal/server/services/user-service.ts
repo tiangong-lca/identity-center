@@ -1,6 +1,5 @@
 import { eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { recordSubjectRevocation } from '@/lib/auth/revocation'
 import { defaultEmailVerified } from '@/lib/config/email'
 import { ApiError } from '@/lib/http/api-error'
@@ -14,6 +13,7 @@ import {
   type PortalUser,
   type PortalUserStatus,
 } from '@/server/repositories/portal-users-repository'
+import { actorOf } from './audit-actor'
 import type { ServiceContext } from './context'
 
 export type { ListPortalUsersParams, PortalUser, PortalUserStatus }
@@ -26,19 +26,6 @@ export type CreateUserInput = {
 
 function audit(ctx: ServiceContext) {
   return createAuditLogRepository(ctx.db)
-}
-
-function actorOf() {
-  const actor = getAuditContext()?.actor
-  return {
-    actorKeycloakSub: actor?.keycloakSub ?? 'system',
-    actorEmail: actor?.email,
-    ip: actor?.ip,
-    userAgent: actor?.userAgent,
-    requestId: getAuditContext()?.requestId,
-    traceId: getAuditContext()?.traceId,
-    operationId: getAuditContext()?.operationId,
-  }
 }
 
 export function createUserService(ctx: ServiceContext) {

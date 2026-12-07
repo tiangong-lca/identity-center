@@ -1,9 +1,9 @@
 import { and, count, desc, eq } from 'drizzle-orm'
 import * as schema from '@/db/schema'
-import { getAuditContext } from '@/lib/audit/context'
 import { ApiError } from '@/lib/http/api-error'
 import { buildPageResult, paginate, type PageParams } from '@/lib/db/pagination'
 import { createAuditLogRepository } from '@/server/repositories/audit-log-repository'
+import { actorOf } from './audit-actor'
 import type { ServiceContext } from './context'
 
 export type Application = typeof schema.applications.$inferSelect
@@ -18,17 +18,6 @@ export type CreateApplicationInput = {
   adminUrl?: string
   webhookUrl?: string
   webhookSecretRef?: string
-}
-
-function actorOf() {
-  const c = getAuditContext()
-  return {
-    actorKeycloakSub: c?.actor?.keycloakSub ?? 'system',
-    actorEmail: c?.actor?.email,
-    requestId: c?.requestId,
-    traceId: c?.traceId,
-    operationId: c?.operationId,
-  }
 }
 
 export function createApplicationService(ctx: ServiceContext) {
@@ -161,16 +150,6 @@ export function createApplicationService(ctx: ServiceContext) {
         afterData: { applicationId, code: input.code },
         result: 'success',
       })
-      return row
-    },
-
-    async updateRole(roleId: string, patch: { name?: string; description?: string; status?: string }) {
-      const [row] = await ctx.db
-        .update(schema.applicationRoles)
-        .set({ ...patch, updatedAt: new Date() })
-        .where(eq(schema.applicationRoles.id, roleId))
-        .returning()
-      if (!row) throw new ApiError('NOT_FOUND', '角色不存在')
       return row
     },
   }

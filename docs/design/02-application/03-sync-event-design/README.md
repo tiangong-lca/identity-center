@@ -11,7 +11,7 @@ checkPaths:
   - docs/design/02-application/03-sync-event-design/README.md
   - docs/design/01-architecture/01-overall-architecture/README.md
 lastReviewedAt: 2026-12-07
-lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
+lastReviewedCommit: b30fb1ddc5e398b654740973dda8eb4d90a7ddf6
 ---
 
 # 08. 同步与事件设计
