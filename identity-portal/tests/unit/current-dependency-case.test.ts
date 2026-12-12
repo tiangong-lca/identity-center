@@ -6,23 +6,23 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { gunzipSync } from 'node:zlib'
-import { currentCase, foundationCase, currentCohort, currentProfiles, currentProfile, currentChangedPathPolicy, currentSourceInputs, assertCurrentArchive, assertCurrentVersions, currentMqCompose } from '../auth-compatibility/current-case.mjs'
+import { currentCase, foundationCase, authCase, currentCohort, currentProfiles, currentProfile, currentChangedPathPolicy, currentSourceInputs, assertCurrentArchive, assertCurrentVersions, currentMqCompose } from '../auth-compatibility/current-case.mjs'
 import { qualificationCase } from '../auth-compatibility/qualification-case.mjs'
 import { databaseCase } from '../auth-compatibility/database-case.mjs'
 import { securityInputsForCase } from '../auth-compatibility/framework-patch.mjs'
 
 const app = path.resolve(__dirname,'../..')
 const root = path.resolve(app,'..')
-const retained = JSON.parse(fs.readFileSync(path.join(app,'tests/auth-compatibility/fixtures/scoped-cohort-baseline.json'),'utf8'))
+const active = currentCohort()!
+const retained = JSON.parse(fs.readFileSync(path.join(root,active.baselineFixture),'utf8'))
 const legacyRetained = JSON.parse(fs.readFileSync(path.join(app,'tests/auth-compatibility/fixtures/manifest-database-case.json'),'utf8'))
 const foundationLock = gunzipSync(Buffer.from(legacyRetained.lockGzipBase64,'base64'))
-const active = currentCohort()!
 const baselineLock = gunzipSync(Buffer.from(retained.lockGzipBase64,'base64'))
 
 it('keeps historical cases separate and binds one exact current baseline and independent cohort',()=>{
   expect(qualificationCase(currentCase)).toEqual({name:currentCase,baseline:active.baseline,currentRegression:true,revocationFormat:'cutoff-ms',behaviorCase:'react19.3-catalog-fixed'})
   expect(qualificationCase(databaseCase).baseline).toBe('68e1fafce35e7e931ee0e7c65b5c6e0b4ccf8e8b')
-  expect(Object.keys(currentProfiles)).toEqual(['unchanged','auth'])
+  expect(Object.keys(currentProfiles)).toEqual(['unchanged','auth','queue'])
   expect(Object.values(currentProfiles).map(profile=>profile.lock)).not.toContain('7a5b24a1c858834b92de6bfc332f8f66a8ed12b0033c053d0173acedddda0f41')
   expect(Object.values(currentProfiles).map(profile=>profile.lock)).not.toContain('ecea350f7c8ce5a9c68a508eb4425ffaa38f92c85c9dbf656479bbee2047f088')
   expect(currentProfile(legacyRetained.manifest,foundationLock,foundationCase).name).toBe('unchanged')
@@ -35,6 +35,10 @@ it('keeps historical cases separate and binds one exact current baseline and ind
   const historical = securityInputsForCase(databaseCase,fs.readFileSync(path.join(app,'tests/auth-compatibility/security-inputs.json')))
   expect(current.baselineHashes).toEqual({...historical.candidateHashes,'identity-portal/package.json':active.baselineManifest,'identity-portal/pnpm-lock.yaml':active.baselineLock})
   expect(()=>currentProfile(legacyRetained.manifest,foundationLock)).toThrow('Unreviewed current dependency cohort')
+  expect(currentProfile(retained.manifest,baselineLock,authCase).name).toBe('auth')
+  expect(()=>currentProfile(retained.manifest,baselineLock)).toThrow('Unreviewed current dependency cohort')
+  const rollback=fs.readFileSync(path.join(app,'package.json'),'utf8').replace('^6.2.19','^6.2.12')
+  expect(()=>currentProfile(rollback,fs.readFileSync(path.join(app,'pnpm-lock.yaml')))).toThrow('Unreviewed current dependency cohort')
 })
 
 it('rejects unknown or renamed product inputs, mixed profiles and wrong installed auth/MQ versions',()=>{

@@ -1,6 +1,6 @@
 ---
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
+lastReviewedCommit: 9e2613f71c8a16c467ad49353942d98f4fd53f7c
 ---
 
 # L0 依赖版本查证记录(2026-07-02)
@@ -179,7 +179,7 @@ Identity #34 composes original PR #30 onto accepted Main
 `d9b4827c961967fe16ef31c365025049c7ff8802`, retaining original
 `a73d785c1388b0ac97c281e5b9d47d5ce52a8987` as an ancestor. Official npm metadata
 still identifies Keycloak admin **26.8.1** and jose **6.2.12** as latest stable.
-The Keycloak client requires Node>=18; the existing Node22 track satisfies it.
+The Keycloak client requires Node >=18; the existing Node22 track satisfies it.
 Context7 remained quota-blocked, so official registry/changelog/action sources
 provided the fallback. Package integrity was verified against official archives;
 all 360 installed Keycloak-client files and 80 jose files match those bytes.
@@ -482,7 +482,7 @@ fence and rejects the deleted init artifact `--library-css`. The new current
 regression anchors accepted Main0db1b36 rather than rewriting historical evidence.
 
 #59 proposes Keycloak admin client26.8.2 and jose6.2.19, with60 changed package and93
-changed snapshot records; #60 proposes amqplib2.4.3, with54/58. Both also resolve
+changed snapshot records; #60 proposes amqplib 2.4.3, with54/58. Both also resolve
 Rolldown/OXC/native-WASM internals, PostCSS, source-map-js, brace-expansion and
 other transitive records. These original whole-lock cohorts are not accepted by the foundation. Narrow
 replacement cohorts need independent review; passing a manifest-only check does
@@ -526,3 +526,21 @@ other resolved records remain unchanged. The raw lock SHA-256 is
 `473b7111362e76b29cce4d1aa96b24b65502a5a46ff2109b5e22c698c1b6e017`; 955 package
 and 955 snapshot records remain unchanged. This replaces the
 original proposal's 60/93-record resolver scope without modifying its branch.
+
+
+### Scoped eligible queue graph (Identity #80)
+
+The queue cohort starts from qualified auth source 9e2613f, without reverting its
+auth client/JWT graph. Registry assessment at 2026-12-12 04:45:19 UTC sets the
+seven-day cutoff to 2026-12-05 04:45:19 UTC. amqplib 2.4.3 was published
+2026-11-29 19:00:32.583 UTC and is eligible. 2.4.4 was published
+2026-12-11 08:29:38.923 UTC and is excluded by cooldown. The target retains
+Node >=18 and declares no dependencies, matching the old 2.0.1 closure. Context7
+served 2.4.2 as the nearest indexed release; actual frozen 2.4.3 and real hosted
+RabbitMQ adapter execution remain required evidence.
+
+Two package/snapshot record replacements preserve 956 package and 957 snapshot
+records, including all reviewed auth records. The raw lock SHA-256 is
+`b2306c976cbc840587a0d47e49f59fa3331d72cf21f75762d8414f7dac4f3365`. The original
+#60 resolver refresh is not carried forward. No independent auth rollback,
+combined unqualified cohort or production deployment is accepted by this case.
