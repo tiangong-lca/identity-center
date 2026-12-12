@@ -11,9 +11,9 @@ checkPaths:
   - docs/design/03-governance/02-deployment-operations-design/README.md
   - identity-portal/deploy/**
   - identity-portal/lib/config/**
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: 3e38bd47ae65806b51927333778f3989ba69b7d4
-lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
+lastReviewedNote: "Identity #76 reviewed separate exact current-baseline auth/MQ dependency regression, independent cohort and image bindings, and early source admission; historical vulnerable-baseline cases, identity assertions, production boundaries and required hosted proof remain intact."
 ---
 
 # 10. 部署与运维设计

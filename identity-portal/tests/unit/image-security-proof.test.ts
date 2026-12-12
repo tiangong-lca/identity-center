@@ -174,10 +174,10 @@ it('uses guarded structured inspection argv and rejects malformed, stale or unsu
   const repo=path.resolve(__dirname,'../../..');const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'identity48-image-command-'))
   try{
     const imageId='sha256:'+'a'.repeat(64);const info=path.join(temporary,'runner-image.txt');fs.writeFileSync(info,imageId+' linux/amd64\n')
-    const expected=buildExpected(repo,source,'database-2026-11-19')
+    const expected=buildExpected(repo,source,'current-dependencies-2026-12-12')
     const filesystem={schema:1,target:'runner',source,scope:'image-root-filesystem',hostExpectedInputHashes:expected.inputHashes,frameworkVendor:expected.frameworkVendor,runner:{buildId:'owned',manifests:[],browserSanitizers:[],clientZod:[],serverZod:[]}}
     const receipt={schema:1,target:'runner',source,imageId,nodeVersion:'v24.22.1',platform:'linux',arch:'x64',filesystem}
-    const options={target:'runner',image:'identity41-node24-123-2:runner',name:'identity41-node24-123-2-runner',evidence:temporary,source,imageInfo:info,root:repo,sourceCase:'database-2026-11-19'}
+    const options={target:'runner',image:'identity41-node24-123-2:runner',name:'identity41-node24-123-2-runner',evidence:temporary,source,imageInfo:info,root:repo,sourceCase:'current-dependencies-2026-12-12'}
     const calls:Array<{executable:string;args:string[];options:unknown}>=[]
     const transport=(executable:string,args:string[],spawnOptions:unknown)=>{calls.push({executable,args,options:spawnOptions});return {status:0,stdout:JSON.stringify(receipt),stderr:''}}
     await runImageInspection(options,transport)
@@ -212,7 +212,7 @@ posixIt('the actual workflow invokes both image inspections before the unchanged
     fs.writeFileSync(path.join(bin,'node'),nodeShim,{mode:0o700});fs.writeFileSync(path.join(bin,'git'),`#!${process.execPath}\nlet a=process.argv.slice(2);if(a[0]==='-C')a=a.slice(2);if(a.join(' ')==='rev-parse HEAD')console.log(${JSON.stringify(source)});else if(a.join(' ')==='status --porcelain'){}else process.exit(96);\n`,{mode:0o700});fs.writeFileSync(path.join(bin,'docker'),`#!${process.execPath}\nconst fs=require('node:fs'),assert=require('node:assert/strict'),a=process.argv.slice(2);if(a[0]!=='run')process.exit(97);for(const flag of ['--rm','--read-only'])assert.ok(a.includes(flag));for(const [flag,value]of [['--network','none'],['--cap-drop','ALL'],['--security-opt','no-new-privileges'],['--entrypoint','node']])assert.equal(a[a.indexOf(flag)+1],value);const input=JSON.parse(a.at(-1));assert.ok(a.includes('-e'));assert.ok(a.includes(input.imageId));assert.ok(!a.some(x=>/^identity41-node24-.*:(runner|worker)$/.test(x)));fs.appendFileSync(${JSON.stringify(events)},JSON.stringify({kind:'actual-helper-transport',target:input.target})+'\\n');const filesystem={schema:1,target:input.target,source:input.expected.source,scope:'image-root-filesystem',hostExpectedInputHashes:input.expected.inputHashes,frameworkVendor:input.expected.frameworkVendor};process.stdout.write(JSON.stringify({schema:1,target:input.target,source:input.expected.source,imageId:input.imageId,nodeVersion:'v24.22.1',platform:'linux',arch:'x64',filesystem}));\n`,{mode:0o700})
     // Positively prove the explicit docker executable is inert; no PATH fallback.
     expect(()=>execFileSync(path.join(bin,'docker'),[],{stdio:'pipe'})).toThrow()
-    execFileSync('/bin/bash',['-c',script],{cwd:path.join(repo,'identity-portal'),env:{NODE_ENV:'test' as const,PATH:bin+':/usr/bin:/bin',RUNNER_TEMP:temp,GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'2'},stdio:'pipe'})
+    execFileSync('/bin/bash',['-c',script],{cwd:path.join(repo,'identity-portal'),env:{NODE_ENV:'test' as const,PATH:bin+':/usr/bin:/bin',RUNNER_TEMP:temp,GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'2',AUTH_PROOF_CASE:'current-dependencies-2026-12-12'},stdio:'pipe'})
     const actual=fs.readFileSync(events,'utf8').trim().split('\n').map(x=>JSON.parse(x))
     const inspections=actual.filter(x=>x.kind==='inspection');expect(inspections.map(x=>x.target)).toEqual(['runner','worker']);expect(actual.filter(x=>x.kind==='actual-helper-transport').map(x=>x.target)).toEqual(['runner','worker'])
     for(const item of inspections){expect(item.source).toBe(source);expect(item['image-info']).toBe(path.join(item.evidence,item.target+'-image.txt'))}
@@ -246,4 +246,20 @@ it('rejects an unexpected physical Express package and checks the reviewed direc
     f.write('node_modules/.pnpm/express@5.2.1/node_modules/express/package.json',JSON.stringify({name:'express',version:'5.2.1'}))
     expect(()=>inspectImageFilesystem('worker',f.root,f.expected)).toThrow('Worker security package inventory mismatch: express')
   }finally{fs.rmSync(f.temporary,{recursive:true,force:true})}
+})
+
+it('retains restrictive current-case image inspection and rejects an extra auth/MQ package copy',()=>{
+  const f=fixture()
+  try {
+    const expected={...f.expected,sourceCase:'current-dependencies-2026-12-12'}
+    expected.packageVersions.next=['16.4.6']
+    f.write('node_modules/next/package.json',JSON.stringify({name:'next',version:'16.4.6'}))
+    for (const [name,version] of [['jose','6.2.19'],['amqplib','2.0.1']]) {
+      expected.packageVersions[name]=[version]
+      f.write(`node_modules/${name}/package.json`,JSON.stringify({name,version}))
+    }
+    expect(()=>inspectImageFilesystem('worker',f.root,expected)).not.toThrow()
+    f.write('node_modules/.pnpm/jose@6.2.12/node_modules/jose/package.json',JSON.stringify({name:'jose',version:'6.2.12'}))
+    expect(()=>inspectImageFilesystem('worker',f.root,expected)).toThrow('Worker security package inventory mismatch: jose')
+  } finally {fs.rmSync(f.temporary,{recursive:true,force:true})}
 })

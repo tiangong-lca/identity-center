@@ -172,7 +172,7 @@ it('executes actual final security runner comparison in an inert subprocess and 
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'identity48-behavior-wiring-'))
   try{
     const script=path.join(root,'inert.mjs');const moduleUrl=new URL('../auth-compatibility/security-behavior-source.mjs',import.meta.url).href
-    fs.writeFileSync(script,`import {assertSecurityBehaviorReceipts} from ${JSON.stringify(moduleUrl)};const selectedCase={name:'security-audit'};const assertSecurityUiReceipts=()=>{};const baseline=${JSON.stringify(summary('baseline'))};const candidate=${JSON.stringify(summary('candidate'))};if(process.argv[2]==='missing')delete candidate.securityBehavior;if(process.argv[2]==='wrong')candidate.securityBehavior.source='f'.repeat(40);${source.slice(start,end)};console.log('inert-security-comparison-passed');`)
+    fs.writeFileSync(script,`import {assertSecurityBehaviorReceipts} from ${JSON.stringify(moduleUrl)};const selectedCase={name:'security-audit'};const currentRegression=false;const assertSecurityUiReceipts=()=>{};const baseline=${JSON.stringify(summary('baseline'))};const candidate=${JSON.stringify(summary('candidate'))};if(process.argv[2]==='missing')delete candidate.securityBehavior;if(process.argv[2]==='wrong')candidate.securityBehavior.source='f'.repeat(40);${source.slice(start,end)};console.log('inert-security-comparison-passed');`)
     expect(execFileSync(process.execPath,[script],{encoding:'utf8'}).trim()).toBe('inert-security-comparison-passed')
     for(const control of ['missing','wrong'])expect(()=>execFileSync(process.execPath,[script,control],{encoding:'utf8',stdio:'pipe'})).toThrow()
   }finally{fs.rmSync(root,{recursive:true,force:true})}

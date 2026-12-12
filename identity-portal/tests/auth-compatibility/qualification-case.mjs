@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { BASELINE, assertProductDelta } from './contract.mjs'
 import { securityCase, assertSecurityManifest, assertSecurityVersions } from './security-case.mjs'
 import { proofCase, assertCatalogVersions } from './catalog-case.mjs'
+import { currentCase, currentBaseline } from './current-case.mjs'
 import { frameworkSource } from './framework-patch.mjs'
 
 // Separate reviewed experiments. Never widen one experiment to admit another.
@@ -23,6 +24,7 @@ const cases = Object.freeze({
 })
 
 export function qualificationCase(name = 'auth-client') {
+  if (name === currentCase) return { name, baseline: currentBaseline, behaviorCase: 'react19.3-catalog-fixed' }
   if (name === 'catalog-yaml') return proofCase(name)
   if (name === 'security-audit') return securityCase()
   if (frameworkSource(name)) return { ...securityCase(), name, behaviorCase: 'security-audit' }
