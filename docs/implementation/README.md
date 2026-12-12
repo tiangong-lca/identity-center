@@ -13,7 +13,7 @@ checkPaths:
   - docs/design/README.md
 lastReviewedAt: 2026-12-12
 lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
-lastReviewedNote: "Identity #76 reviewed separate exact current-baseline auth/MQ dependency regression, independent cohort and image bindings, and early source admission; historical vulnerable-baseline cases, identity assertions, production boundaries and required hosted proof remain intact."
+lastReviewedNote: "Identity #76 / PR #77: reviewed the current monotonic Redis cutoff proof after hosted run48927881296, preserving historical marker assertions, signed identity, TTL, session/protected-route denial and cleanup."
 ---
 
 # 统一身份平台实施方案

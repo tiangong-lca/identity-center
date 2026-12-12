@@ -7,6 +7,8 @@ import { fixture, receipt } from './fixture'
 import { qualifySecurityBehavior } from './security-behavior'
 import { qualifyCatalogUi } from './catalog-ui'
 import { qualifyStandaloneUi } from './ui-acceptance'
+import { qualificationCase } from './qualification-case.mjs'
+import { assertRevocationMarker } from './revocation-marker.mjs'
 import { qualificationUiPlan, combinedReactUi } from './ui-plan.mjs'
 import { createBrowserDiagnostics } from './browser-diagnostics'
 
@@ -61,6 +63,9 @@ test('real Keycloak PKCE/Auth.js session is denied after actual signed backchann
       page.off('pageerror', pageError); page.off('console', consoleError)
     } else if (plan.knownDefectiveSkip) receipt('ui.json', { qualificationCase: 'catalog-yaml', executed: false, passed: false,
       reason: 'known-baseline-yaml-worker-defect', baseline: '64055a2cd05fa4056ea36fd9ab1b780a77e1690e', retainedFailureRun: 40474716057 })
+    const revocationFormat = qualificationCase(c.sourceQualificationCase ?? c.qualificationCase).revocationFormat ?? 'legacy-boolean'
+    const previousRaw = revocationFormat === 'cutoff-ms' ? await redis.get(`oidc:revoked:${c.userId}`) : null
+    const revocationStartedAtMs = Date.now()
     await admin.logoutUserSessions(c.userId!)
     const callbackFile = path.join(c.evidenceDirectory, 'callback.json')
     await expect.poll(() => {
@@ -69,7 +74,7 @@ test('real Keycloak PKCE/Auth.js session is denied after actual signed backchann
     const callback = JSON.parse(readFileSync(callbackFile, 'utf8'))
     expect(callback.ownedSubject).toBe(true)
     expect(callback.tokenShape.algorithm).toBe('RS256')
-    expect(await redis.get(`oidc:revoked:${c.userId}`)).toBe('1')
+    const marker = assertRevocationMarker({ format: revocationFormat, raw: await redis.get(`oidc:revoked:${c.userId}`), previousRaw, startedAtMs: revocationStartedAtMs, completedAtMs: Date.now() })
     const ttl = await redis.ttl(`oidc:revoked:${c.userId}`)
     expect(ttl).toBeGreaterThan(0)
     expect(ttl).toBeLessThanOrEqual(2592000)
@@ -82,6 +87,7 @@ test('real Keycloak PKCE/Auth.js session is denied after actual signed backchann
     receipt('browser.json', {
       pkce: 'S256', sessionEstablished: true, backchannelObserved: true,
       tokenShape: callback.tokenShape, redisMarked: true, sessionDenied: true, protectedDenied: true,
+      ...(revocationFormat === 'cutoff-ms' ? { revocationMarker: marker } : {}),
     })
   } finally {
     page.off('pageerror', pageError); page.off('console', consoleError)

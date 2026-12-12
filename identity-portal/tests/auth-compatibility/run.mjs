@@ -217,6 +217,7 @@ async function variant(variant, root, images, head, securityInputs) {
   fs.copyFileSync(path.join(sourceRoot, 'identity-portal/tests/integration/keycloak-bootstrap.test.ts'), path.join(app, 'tests/integration/keycloak-bootstrap.test.ts'))
   assert.equal(fs.readdirSync(app).some(name => /^\.env(?:\.|$)/.test(name)), false, 'Never load a pre-existing dotenv file')
   c.qualificationCase = selectedCase.name
+  c.sourceQualificationCase = sourceCase.name
   const configFile = path.join(c.directory, 'fixture.json')
   fs.writeFileSync(configFile, JSON.stringify(c), { mode: 0o600 })
   fs.writeFileSync(`${configFile}.env`, '', { mode: 0o600 })

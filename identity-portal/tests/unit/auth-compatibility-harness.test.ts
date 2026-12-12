@@ -289,7 +289,7 @@ it('executes actual browser orchestration for both variants with distinct awaite
   for (const variant of ['baseline', 'candidate']) {
     const files = new Map<string, string>(); const events: string[] = []; let combined: unknown
     const c = { ...fixture(), qualificationCase: fixedName, variant, browserAssets: ['owned.js'], evidenceDirectory: '/inert' }
-    const dependencies = { c, ui: true, plan: qualificationUiPlan(fixedName, variant), page: { off: () => events.push('listener-detach') }, errors: { page: 0, console: 0 }, diagnostics: {}, expect, pageError: () => {}, consoleError: () => {}, path,
+    const dependencies = { qualificationCase, c, ui: true, plan: qualificationUiPlan(fixedName, variant), page: { off: () => events.push('listener-detach') }, errors: { page: 0, console: 0 }, diagnostics: {}, expect, pageError: () => {}, consoleError: () => {}, path,
       qualifyStandaloneUi: async (_page: unknown, _errors: unknown, _diagnostics: unknown, name: string) => { await Promise.resolve(); expect(name).toBe('ui-broad.json'); events.push('broad'); files.set('/inert/'+name, JSON.stringify(broadReceipt())) },
       qualifyCatalogUi: async (_page: unknown, _errors: unknown, _diagnostics: unknown, name: string) => { await Promise.resolve(); expect(name).toBe('ui-catalog.json'); events.push('catalog'); files.set('/inert/'+name, JSON.stringify(catalogReceipt())) },
       readFileSync: (name: string) => { expect(files.has(name)).toBe(true); return files.get(name) }, combinedReactUi,

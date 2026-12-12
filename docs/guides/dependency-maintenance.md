@@ -114,6 +114,16 @@ RabbitMQ fixture uses synthetic credentials, distinct loopback port, owned volum
 and existing project cleanup. Both variants must execute the actual MQ adapter
 integration tests (health, confirmed publish/consume/ack, and nack/error handling).
 
+The current case binds the observed Redis subject-revocation marker to the
+accepted source contract: a canonical safe integer millisecond cutoff, advancing
+its prior value and bounded by the actual logout operation (including the
+product's same-millisecond monotonic increment). Historical cases retain their
+exact legacy `1` assertion. Neither marker format substitutes for signed callback,
+owned subject, TTL, actual pre-existing-session denial or protected-route401
+checks. PR #77 run48927881296 reached the current timestamp marker after passing
+both full UI suites and real MQ; its stale legacy-marker expectation is retained
+as failed evidence and corrected by this source-specific proof adapter.
+
 Historical auth, React, catalog and vulnerable-baseline security experiments stay
 independently selectable with their original baselines, hashes and behavioral
 assertions. The new case is a current-source regression, not a re-run or substitute

@@ -24,7 +24,7 @@ const cases = Object.freeze({
 })
 
 export function qualificationCase(name = 'auth-client') {
-  if (name === currentCase) return { name, baseline: currentBaseline, behaviorCase: 'react19.3-catalog-fixed' }
+  if (name === currentCase) return { name, baseline: currentBaseline, revocationFormat: 'cutoff-ms', behaviorCase: 'react19.3-catalog-fixed' }
   if (name === 'catalog-yaml') return proofCase(name)
   if (name === 'security-audit') return securityCase()
   if (frameworkSource(name)) return { ...securityCase(), name, behaviorCase: 'security-audit' }

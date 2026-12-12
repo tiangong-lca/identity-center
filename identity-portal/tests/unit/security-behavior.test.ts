@@ -1,3 +1,4 @@
+import { qualificationCase } from '../auth-compatibility/qualification-case.mjs'
 import { expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -154,7 +155,7 @@ it('executes the actual browser source hook before listener detachment and logou
   const end=source.indexOf("    const callbackFile",start)
   expect(start).toBeGreaterThan(-1);expect(end).toBeGreaterThan(start)
   const code=source.slice(start,end).replace(/    } else if \(plan\.knownDefectiveSkip\)[\s\S]*?\n    await admin/,'\n    await admin')
-  const events:string[]=[];const errors={page:0,console:0};const deps={expect,errors,c:{qualificationCase:'security-audit',userId:'synthetic'},page:{off:()=>events.push('detach')},pageError:()=>{},consoleError:()=>{},qualifySecurityBehavior:async()=>{await Promise.resolve();events.push('behavior')},admin:{logoutUserSessions:async()=>events.push('logout')}}
+  const events:string[]=[];const errors={page:0,console:0};const deps={expect,errors,qualificationCase,c:{qualificationCase:'security-audit',userId:'synthetic'},page:{off:()=>events.push('detach')},pageError:()=>{},consoleError:()=>{},qualifySecurityBehavior:async()=>{await Promise.resolve();events.push('behavior')},admin:{logoutUserSessions:async()=>events.push('logout')}}
   const emitted=ts.transpileModule(`async function invoke(){${code}}`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText
   await new Function(...Object.keys(deps),emitted+';return invoke()')(...Object.values(deps))
   expect(events).toEqual(['behavior','detach','detach','logout'])
