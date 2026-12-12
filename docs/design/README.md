@@ -11,8 +11,8 @@ checkPaths:
   - docs/design/README.md
   - docs/README.md
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
-lastReviewedNote: "Identity #76 reviewed current-baseline auth/MQ qualification without changing architecture or design behavior; historical security evidence and production boundaries remain intact."
+lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
+lastReviewedNote: "Identity #78 reviewed the narrow eligible auth cohort and exact known foundation origin;955 unrelated lock records per map, runtime/MQ pins, historical cases, identity/image assertions and hosted proof requirements remain intact."
 ---
 
 # 统一身份与用户门户设计文档集

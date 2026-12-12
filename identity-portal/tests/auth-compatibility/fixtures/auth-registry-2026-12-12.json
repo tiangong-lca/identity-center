@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "registry": "https://registry.npmjs.org",
+  "assessedAt": "2026-12-12T03:52:25Z",
+  "cooldownDays": 7,
+  "eligibleBefore": "2026-12-05T03:52:25Z",
+  "packages": {
+    "@keycloak/keycloak-admin-client": {
+      "from": "26.8.1",
+      "version": "26.8.2",
+      "publishedAt": "2026-11-05T16:01:42.591Z",
+      "integrity": "sha512-+DCQwK0u4owm3aKg5tSVJPrw96lIJFT+EJ613FKu6g0KldkrCF2eCL3x4jpmcxe/+lbyitzUGxXkQO9YZ9vQSQ==",
+      "tarball": "https://registry.npmjs.org/@keycloak/keycloak-admin-client/-/keycloak-admin-client-26.8.2.tgz",
+      "dependencies": {
+        "camelize-ts": "^3.0.0",
+        "url-template": "^3.1.1",
+        "@microsoft/kiota-abstractions": "1.0.0-preview.103",
+        "@microsoft/kiota-http-fetchlibrary": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-form": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-json": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-text": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-multipart": "1.0.0-preview.103"
+      },
+      "baselineDependencies": {
+        "camelize-ts": "^3.0.0",
+        "url-template": "^3.1.1",
+        "@microsoft/kiota-abstractions": "1.0.0-preview.103",
+        "@microsoft/kiota-http-fetchlibrary": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-form": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-json": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-text": "1.0.0-preview.103",
+        "@microsoft/kiota-serialization-multipart": "1.0.0-preview.103"
+      }
+    },
+    "jose": {
+      "from": "6.2.12",
+      "version": "6.2.19",
+      "publishedAt": "2026-11-30T18:06:07.075Z",
+      "integrity": "sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==",
+      "tarball": "https://registry.npmjs.org/jose/-/jose-6.2.19.tgz",
+      "dependencies": {},
+      "baselineDependencies": {}
+    }
+  },
+  "excludedNewer": [
+    {
+      "name": "jose",
+      "version": "6.3.0",
+      "publishedAt": "2026-12-05T09:42:21.781Z"
+    },
+    {
+      "name": "jose",
+      "version": "6.3.1",
+      "publishedAt": "2026-12-08T12:27:44.909Z"
+    }
+  ]
+}

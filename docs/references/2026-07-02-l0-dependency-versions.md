@@ -1,6 +1,6 @@
 ---
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
+lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
 ---
 
 # L0 依赖版本查证记录(2026-07-02)
@@ -506,3 +506,23 @@ retaining Node24.22.1 and exact pnpm11.9.0/integrity. Application and action
 runtimes remain separate. The RabbitMQ test fixture reuses the existing4-management
 image family and records its resolved immutable repository digest for both variants;
 no production broker, Keycloak realm or external identity credential is used.
+
+
+### Scoped eligible auth graph (Identity #78)
+
+At 2026-12-12 03:52:25 UTC, the reviewed seven-day cutoff is 2026-12-05 03:52:25 UTC.
+Registry publication times admit Keycloak admin client 26.8.2 (2026-11-05
+16:01:42.591 UTC) and jose 6.2.19 (2026-11-30 18:06:07.075 UTC). jose 6.3.0 was
+published 2026-12-05 09:42:21.781 UTC and had not yet completed cooldown; 6.3.1 and
+amqplib 2.4.4 are newer still. The selected stable versions retain Node 24 support.
+Context7 served jose 6.2.13 as its closest 6.2.x documentation; exact registry
+metadata, frozen tarball integrity, consumer tests and hosted protocol execution
+remain authoritative for the selected graph.
+
+The narrow lock replaces only the two selected package/snapshot records and
+Auth.js's jose edge. New package dependency declarations equal their previous
+declarations; all Kiota, URI-template, compiler/native, telemetry, parser, CSS and
+other resolved records remain unchanged. The raw lock SHA-256 is
+`473b7111362e76b29cce4d1aa96b24b65502a5a46ff2109b5e22c698c1b6e017`; 955 package
+and 955 snapshot records remain unchanged. This replaces the
+original proposal's 60/93-record resolver scope without modifying its branch.
