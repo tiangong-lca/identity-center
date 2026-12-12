@@ -176,7 +176,7 @@ it('retains exact catalog owner paths in the secretless exact-head security work
   expect(paths).not.toContain('identity-portal/**')
   const steps = workflow.jobs['auth-compatibility'].steps
   const runner = steps.find(step => step.run === 'node tests/auth-compatibility/run.mjs')
-  expect(workflow.jobs['auth-compatibility'].env.AUTH_PROOF_CASE).toBe('auth-dependencies-2026-12-12')
+  expect(workflow.jobs['auth-compatibility'].env.AUTH_PROOF_CASE).toBe('queue-dependencies-2026-12-12')
   expect(runner?.env).toEqual({ AUTH_PROOF_HEAD: '${{ github.event.pull_request.head.sha }}' })
   expect(runner?.run).toBe('node tests/auth-compatibility/run.mjs')
   expect(steps[0].with?.ref).toBe('${{ github.event.pull_request.head.sha }}')

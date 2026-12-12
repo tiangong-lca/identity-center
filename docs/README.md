@@ -12,8 +12,8 @@ checkPaths:
   - docs/design/README.md
   - docs/implementation/README.md
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
-lastReviewedNote: "Identity #78 reviewed the narrow eligible auth cohort and exact known foundation origin;955 unrelated lock records per map, runtime/MQ pins, historical cases, identity/image assertions and hosted proof requirements remain intact."
+lastReviewedCommit: 9e2613f71c8a16c467ad49353942d98f4fd53f7c
+lastReviewedNote: "Identity #80 reviewed the eligible queue-only delta on exact auth origin 9e2613f, preserving all auth records, 956/957 unrelated lock records, historical/current case identities, identity/image assertions and mandatory hosted proof."
 ---
 
 # Identity Platform 文档

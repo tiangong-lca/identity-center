@@ -12,8 +12,8 @@ checkPaths:
   - identity-portal/pnpm-lock.yaml
   - docs/guides/dependency-maintenance.md
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
-lastReviewedNote: "Identity #78 reviewed the narrow eligible auth cohort and exact known foundation origin;955 unrelated lock records per map, runtime/MQ pins, historical cases, identity/image assertions and hosted proof requirements remain intact."
+lastReviewedCommit: 9e2613f71c8a16c467ad49353942d98f4fd53f7c
+lastReviewedNote: "Identity #80 reviewed the eligible queue-only delta on exact auth origin 9e2613f, preserving all auth records, 956/957 unrelated lock records, historical/current case identities, identity/image assertions and mandatory hosted proof."
 ---
 
 # Dependency maintenance
@@ -93,12 +93,36 @@ records the selected framework/lint versions, preserved compatibility pins and
 local source-only evidence for Identity #32 / original PR #31. It does not
 replace fresh hosted CI, independent review or required workspace integration.
 
+## Scoped queue cohort (Identity #80)
+
+`queue-dependencies-2026-12-12` starts from the qualified auth source
+`9e2613f71c8a16c467ad49353942d98f4fd53f7c` (PR #79). It changes only amqplib 2.0.1
+to the latest stable version eligible at the recorded seven-day cutoff, 2.4.3.
+The queue registry decision, exact auth baseline, candidate manifest/lock and
+installed versions are independently bound. The queue case cannot accept the
+original broad #60 lock or roll back the auth cohort.
+
+Only two package and two snapshot records change. All 956 unrelated package and
+957 snapshot records remain unchanged, including Keycloak client 26.8.2,
+jose 6.2.19 and the Auth.js jose edge. Unit checks independently reconstruct the
+previous auth delta and reject altered auth records, policy changes and unrelated
+resolver refreshes. Both earlier modern cases remain explicitly selectable on
+their matching source graphs; their case identities are not retargeted.
+
+From the scoped queue checkout, run
+`AUTH_PROOF_CASE=queue-dependencies-2026-12-12 AUTH_PROOF_HEAD="$(git rev-parse HEAD)" node tests/auth-compatibility/run.mjs --validate-sources`
+in `identity-portal/`. Full hosted qualification separately executes the known
+auth baseline and queue candidate, preserving image, auth/session/JWKS/Redis,
+source-bound revocation, browser, MQ and cleanup assertions. This queue source
+must be integrated after the auth source; neither local proof nor the version
+selection authorizes release or production operations.
+
 ## Scoped auth cohort (Identity #78)
 
 `auth-dependencies-2026-12-12` compares the exact known foundation origin
 `a211c20d6440b9dc80d64071143bf3dcf859a664` against only Keycloak admin client 26.8.2
 and jose 6.2.19. Its manifest, raw lock, baseline input bytes and registry decision
-are bound independently. The automatic workflow explicitly selects this case;
+are bound independently. The auth-stage workflow explicitly selects this case;
 copying an old graph, selecting a different case, changing origin ancestry or
 combining updates cannot silently satisfy it.
 

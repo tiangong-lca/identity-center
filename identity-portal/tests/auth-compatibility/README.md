@@ -1,8 +1,16 @@
 # Auth dependency interoperability proof
 
+## Scoped queue source — Identity #80
+
+The active workflow selects `queue-dependencies-2026-12-12`, with exact auth
+origin 9e2613f and only the amqplib 2.4.3 replacement. Keycloak 26.8.2 / jose 6.2.19
+and their complete auth lock remain intact; 956 package and 957 snapshot records
+are unchanged. Explicit earlier case selectors retain their original identities.
+[Dependency maintenance](../../../docs/guides/dependency-maintenance.md#scoped-queue-cohort-identity-80) owns execution and acceptance.
+
 ## Scoped auth source — Identity #78
 
-The active workflow selects `auth-dependencies-2026-12-12`, with exact foundation
+The auth-stage workflow selects `auth-dependencies-2026-12-12`, with exact foundation
 origin a211c20, Keycloak client 26.8.2 and jose 6.2.19. The scoped lock preserves 955
 unrelated records in each map; the original broad #59/#60 locks remain rejected.
 The source gate binds registry cooldown/SRI, manifest/lock bytes and exact origin
