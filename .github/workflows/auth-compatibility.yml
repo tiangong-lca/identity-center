@@ -12,6 +12,9 @@ on:
       - identity-portal/tests/auth-compatibility/**
       - identity-portal/tests/auth-compatibility/image-security-proof.mjs
       - identity-portal/tests/unit/auth-compatibility-harness.test.ts
+      - identity-portal/tests/unit/current-dependency-case.test.ts
+      - identity-portal/tests/unit/revocation-marker-proof.test.ts
+      - identity-portal/tests/unit/scoped-cohort.test.ts
       - identity-portal/tests/unit/catalog-qualification.test.ts
       - identity-portal/tests/unit/security-qualification.test.ts
       - identity-portal/tests/unit/database-cohort.test.ts
@@ -37,7 +40,7 @@ concurrency:
 jobs:
   auth-compatibility:
     env:
-      AUTH_PROOF_CASE: current-dependencies-2026-12-12
+      AUTH_PROOF_CASE: auth-dependencies-2026-12-12
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:

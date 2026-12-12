@@ -10,7 +10,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { assertHostedContext, assertFixture, IMAGE_TAGS, composeDocument, cleanEnvironment, redactor, lineRedactor, attemptCleanup, ownedLifecycle, compareReceipts, assertProductDeltaFromGit } from './contract.mjs'
 
-import { currentCase, currentProfiles, currentMqImage, currentMqCompose, assertCurrentSources, assertCurrentArchive, assertCurrentVersions } from './current-case.mjs'
+import { currentMqImage, currentMqCompose, assertCurrentSources, assertCurrentArchive, assertCurrentVersions } from './current-case.mjs'
 import { eslintConfigCase } from './framework-patch.mjs'
 import { databaseCase, databaseSource, installedDatabaseVersions } from './database-case.mjs'
 import { assertCatalogSources, assertCatalogUiReceipts } from './catalog-case.mjs'
@@ -25,7 +25,7 @@ import { badReadinessDocument, observeBadKeycloakHealth, classifyBadReadinessRej
 const sourceCase = qualificationCase(process.env.AUTH_PROOF_CASE)
 const selectedCase = sourceCase.behaviorCase ? qualificationCase(sourceCase.behaviorCase) : sourceCase
 const BASELINE = sourceCase.baseline
-const currentRegression = sourceCase.name === currentCase
+const currentRegression = sourceCase.currentRegression === true
 
 const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const infraEnv = Object.fromEntries(['PATH', 'HOME', 'USER', 'LANG'].filter(k => process.env[k]).map(k => [k, process.env[k]]))
@@ -198,7 +198,7 @@ async function resources(c, kind) {
 }
 
 async function variant(variant, root, images, head, securityInputs) {
-  const currentRegression = sourceCase.name === 'current-dependencies-2026-12-12'
+  const currentRegression = sourceCase.currentRegression === true
   const c = await newFixture(variant, root)
   const checkout = path.join(c.directory, 'source')
   fs.mkdirSync(checkout)
@@ -263,7 +263,7 @@ async function variant(variant, root, images, head, securityInputs) {
         }
         if (currentRegression) {
           versions.amqplib = JSON.parse(fs.readFileSync(path.join(app, 'node_modules/amqplib/package.json'))).version
-          assertCurrentVersions(versions, variant === 'baseline' ? currentProfiles.unchanged : securityInputs.profile)
+          assertCurrentVersions(versions, securityInputs.profile, variant)
         } else assertQualificationVersions(sourceCase.name, variant, versions)
         if (sourceCase.name === databaseCase) {
           const file = path.join(c.evidenceDirectory, 'database-consumers.json')
@@ -411,7 +411,7 @@ async function readinessFailureControl(root, images) {
 }
 
 async function main() {
-  const currentRegression = sourceCase.name === 'current-dependencies-2026-12-12'
+  const currentRegression = sourceCase.currentRegression === true
   const imageTags = { ...IMAGE_TAGS, ...(currentRegression ? { rabbitmq: currentMqImage } : {}) }
   const sourceIdentity = sourceCase.behaviorCase
     ? { qualificationCase: sourceCase.name, behaviorCase: selectedCase.name }
@@ -421,7 +421,7 @@ async function main() {
   assert.equal(git('status', '--porcelain'), '', 'Run proof from clean exact source')
   const validateOnly = process.argv.slice(2).length === 1 && process.argv[2] === '--validate-sources'
   assert.ok(process.argv.length === 2 || validateOnly, 'Unknown proof arguments')
-  if (currentRegression) securityInputs = assertCurrentSources({ cwd: sourceRoot, head, requestedHead: process.env.AUTH_PROOF_HEAD })
+  if (currentRegression) securityInputs = assertCurrentSources({ cwd: sourceRoot, head, requestedHead: process.env.AUTH_PROOF_HEAD, sourceCase: sourceCase.name })
   else if (selectedCase.name === 'catalog-yaml') assertCatalogSources({ baseline: BASELINE, head, requestedHead: process.env.AUTH_PROOF_HEAD, cwd: sourceRoot, env: infraEnv })
   else if (selectedCase.name === 'security-audit') securityInputs = assertSecuritySources({ sourceCase: sourceCase.name, baseline: BASELINE, head, requestedHead: process.env.AUTH_PROOF_HEAD, cwd: sourceRoot, env: infraEnv })
   else if (selectedCase.name !== 'auth-client') {

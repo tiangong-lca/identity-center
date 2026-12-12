@@ -12,8 +12,8 @@ checkPaths:
   - identity-portal/pnpm-lock.yaml
   - docs/guides/dependency-maintenance.md
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
-lastReviewedNote: "Identity #76 reviewed separate exact current-baseline auth/MQ dependency regression, independent cohort and image bindings, and early source admission; historical vulnerable-baseline cases, identity assertions, production boundaries and required hosted proof remain intact."
+lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
+lastReviewedNote: "Identity #78 reviewed the narrow eligible auth cohort and exact known foundation origin;955 unrelated lock records per map, runtime/MQ pins, historical cases, identity/image assertions and hosted proof requirements remain intact."
 ---
 
 # Dependency maintenance
@@ -93,6 +93,33 @@ records the selected framework/lint versions, preserved compatibility pins and
 local source-only evidence for Identity #32 / original PR #31. It does not
 replace fresh hosted CI, independent review or required workspace integration.
 
+## Scoped auth cohort (Identity #78)
+
+`auth-dependencies-2026-12-12` compares the exact known foundation origin
+`a211c20d6440b9dc80d64071143bf3dcf859a664` against only Keycloak admin client 26.8.2
+and jose 6.2.19. Its manifest, raw lock, baseline input bytes and registry decision
+are bound independently. The automatic workflow explicitly selects this case;
+copying an old graph, selecting a different case, changing origin ancestry or
+combining updates cannot silently satisfy it.
+
+The seven-day registry assessment at 2026-12-12 03:52:25 UTC excludes jose 6.3.0,
+jose 6.3.1 and amqplib 2.4.4. Selection evidence and tarball SRI live in the
+[bounded registry decision](../../identity-portal/tests/auth-compatibility/fixtures/auth-registry-2026-12-12.json).
+The lock changes four package records (two replacements) and five snapshot
+records, including only Auth.js's compatible jose edge. All 955 unrelated records
+in each map remain unchanged; no Rolldown/OXC/native-WASM, OpenTelemetry, PostCSS,
+source-map-js or brace-expansion refresh is admitted. MQ stays 2.0.1. Complete
+semantic lock comparison rejects unrelated resolver changes before acceptance;
+source admission also requires the exact reviewed raw bytes.
+
+From the scoped auth checkout, use
+`AUTH_PROOF_CASE=auth-dependencies-2026-12-12 AUTH_PROOF_HEAD="$(git rev-parse HEAD)" node tests/auth-compatibility/run.mjs --validate-sources`
+in `identity-portal/`. The unchanged source-specific marker, native image,
+identity/session/JWKS/Redis, full UI and real MQ gates remain required. This
+cohort does not qualify a queue update; a later queue case must descend from the
+exact qualified auth source and preserve the auth graph. Fresh hosted proof is
+required independently of local static/consumer checks.
+
 ## Current dependency regression (Identity #76)
 
 The automatic workflow selects `current-dependencies-2026-12-12`, anchored to
@@ -119,8 +146,8 @@ accepted source contract: a canonical safe integer millisecond cutoff, advancing
 its prior value and bounded by the actual logout operation (including the
 product's same-millisecond monotonic increment). Historical cases retain their
 exact legacy `1` assertion. Neither marker format substitutes for signed callback,
-owned subject, TTL, actual pre-existing-session denial or protected-route401
-checks. PR #77 run48927881296 reached the current timestamp marker after passing
+owned subject, TTL, actual pre-existing-session denial or protected-route 401
+checks. PR #77 run 48927881296 reached the current timestamp marker after passing
 both full UI suites and real MQ; its stale legacy-marker expectation is retained
 as failed evidence and corrected by this source-specific proof adapter.
 
@@ -139,7 +166,7 @@ historical manifest/lock bytes instead of equating the live proposal to an old
 candidate. Unknown current profiles still fail; a passing routing/source check is
 not interoperability evidence.
 
-From a clean committed checkout, run `AUTH_PROOF_CASE=current-dependencies-2026-12-12 AUTH_PROOF_HEAD="$(git rev-parse HEAD)" node tests/auth-compatibility/run.mjs --validate-sources`
+From the unchanged foundation checkout, run `AUTH_PROOF_CASE=current-dependencies-2026-12-12 AUTH_PROOF_HEAD="$(git rev-parse HEAD)" node tests/auth-compatibility/run.mjs --validate-sources`
 in `identity-portal/`. This mode performs no Docker operation. Full proof retains
 the admitted ephemeral hosted Linux context, exact Node/pnpm, synthetic services,
 image checks, deadlines, negative controls and verified cleanup. Local unit/build

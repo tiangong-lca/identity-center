@@ -6,29 +6,35 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { gunzipSync } from 'node:zlib'
-import { currentCase, currentBaseline, currentProfiles, currentProfile, currentChangedPathPolicy, currentSourceInputs, assertCurrentArchive, assertCurrentVersions, currentMqCompose } from '../auth-compatibility/current-case.mjs'
+import { currentCase, foundationCase, currentCohort, currentProfiles, currentProfile, currentChangedPathPolicy, currentSourceInputs, assertCurrentArchive, assertCurrentVersions, currentMqCompose } from '../auth-compatibility/current-case.mjs'
 import { qualificationCase } from '../auth-compatibility/qualification-case.mjs'
 import { databaseCase } from '../auth-compatibility/database-case.mjs'
 import { securityInputsForCase } from '../auth-compatibility/framework-patch.mjs'
 
 const app = path.resolve(__dirname,'../..')
 const root = path.resolve(app,'..')
-const retained = JSON.parse(fs.readFileSync(path.join(app,'tests/auth-compatibility/fixtures/manifest-database-case.json'),'utf8'))
+const retained = JSON.parse(fs.readFileSync(path.join(app,'tests/auth-compatibility/fixtures/scoped-cohort-baseline.json'),'utf8'))
+const legacyRetained = JSON.parse(fs.readFileSync(path.join(app,'tests/auth-compatibility/fixtures/manifest-database-case.json'),'utf8'))
+const foundationLock = gunzipSync(Buffer.from(legacyRetained.lockGzipBase64,'base64'))
+const active = currentCohort()!
 const baselineLock = gunzipSync(Buffer.from(retained.lockGzipBase64,'base64'))
 
 it('keeps historical cases separate and binds one exact current baseline and independent cohort',()=>{
-  expect(qualificationCase(currentCase)).toEqual({name:currentCase,baseline:currentBaseline,revocationFormat:'cutoff-ms',behaviorCase:'react19.3-catalog-fixed'})
+  expect(qualificationCase(currentCase)).toEqual({name:currentCase,baseline:active.baseline,currentRegression:true,revocationFormat:'cutoff-ms',behaviorCase:'react19.3-catalog-fixed'})
   expect(qualificationCase(databaseCase).baseline).toBe('68e1fafce35e7e931ee0e7c65b5c6e0b4ccf8e8b')
-  expect(Object.keys(currentProfiles)).toEqual(['unchanged'])
-  expect(currentProfile(retained.manifest,baselineLock).name).toBe('unchanged')
-  expect(()=>currentProfile(retained.manifest+' ',baselineLock)).toThrow('Unreviewed current dependency cohort')
-  expect(()=>currentProfile(retained.manifest,Buffer.concat([baselineLock,Buffer.from(' ')]))).toThrow()
+  expect(Object.keys(currentProfiles)).toEqual(['unchanged','auth'])
+  expect(Object.values(currentProfiles).map(profile=>profile.lock)).not.toContain('7a5b24a1c858834b92de6bfc332f8f66a8ed12b0033c053d0173acedddda0f41')
+  expect(Object.values(currentProfiles).map(profile=>profile.lock)).not.toContain('ecea350f7c8ce5a9c68a508eb4425ffaa38f92c85c9dbf656479bbee2047f088')
+  expect(currentProfile(legacyRetained.manifest,foundationLock,foundationCase).name).toBe('unchanged')
+  expect(()=>currentProfile(legacyRetained.manifest+' ',foundationLock,foundationCase)).toThrow('Unreviewed current dependency cohort')
+  expect(()=>currentProfile(legacyRetained.manifest,Buffer.concat([foundationLock,Buffer.from(' ')]),foundationCase)).toThrow()
   const current = currentSourceInputs(root,null)
   expect(Object.keys(current.candidateHashes).length).toBeGreaterThan(7)
   expect(()=>assertCurrentArchive(app,'candidate',current)).not.toThrow()
   expect(()=>assertCurrentArchive(app,'candidate',{...current,candidateHashes:{...current.candidateHashes,'identity-portal/package.json':'0'.repeat(64)}})).toThrow('archive source mismatch')
   const historical = securityInputsForCase(databaseCase,fs.readFileSync(path.join(app,'tests/auth-compatibility/security-inputs.json')))
-  expect(current.baselineHashes).toEqual(historical.candidateHashes)
+  expect(current.baselineHashes).toEqual({...historical.candidateHashes,'identity-portal/package.json':active.baselineManifest,'identity-portal/pnpm-lock.yaml':active.baselineLock})
+  expect(()=>currentProfile(legacyRetained.manifest,foundationLock)).toThrow('Unreviewed current dependency cohort')
 })
 
 it('rejects unknown or renamed product inputs, mixed profiles and wrong installed auth/MQ versions',()=>{
@@ -57,7 +63,7 @@ it('adds RabbitMQ only with an immutable image, synthetic credentials and a sepa
 it('admits source before image builds, requires real MQ in both variants and keeps full UI/auth negatives',()=>{
   const workflow=fs.readFileSync(path.join(root,'.github/workflows/auth-compatibility.yml'),'utf8')
   expect(workflow.indexOf('run.mjs --validate-sources')).toBeLessThan(workflow.indexOf('Build and inspect isolated'))
-  expect(workflow).toContain('AUTH_PROOF_CASE: current-dependencies-2026-12-12')
+  expect(workflow).toContain(`AUTH_PROOF_CASE: ${currentCase}`)
   expect(workflow).toContain('actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0')
   expect(workflow).not.toMatch(/secrets\.|pull_request_target|contents: write/)
   const runner=fs.readFileSync(path.join(app,'tests/auth-compatibility/run.mjs'),'utf8')
@@ -79,6 +85,9 @@ it('executes the actual source fence against a real Git graph, exposing renames 
     const contract=path.join(temporary,'identity-portal/tests/auth-compatibility/security-inputs.json');fs.mkdirSync(path.dirname(contract),{recursive:true});fs.copyFileSync(path.join(app,'tests/auth-compatibility/security-inputs.json'),contract)
     git('init','--quiet');git('config','user.name','Source fence test');git('config','user.email','ci@example.invalid');git('config','core.hooksPath','/dev/null')
     git('add','.');git('commit','--quiet','-m','owned baseline');const mappedBaseline=git('rev-parse','HEAD')
+    fs.writeFileSync(path.join(temporary,'identity-portal/package.json'),fs.readFileSync(path.join(app,'package.json')))
+    fs.writeFileSync(path.join(temporary,'identity-portal/pnpm-lock.yaml'),fs.readFileSync(path.join(app,'pnpm-lock.yaml')))
+    if (active.registry) {const file=path.join(temporary,active.registry.path);fs.mkdirSync(path.dirname(file),{recursive:true});fs.copyFileSync(path.join(root,active.registry.path),file)}
     const support='identity-portal/tests/auth-compatibility/new-control.mjs'
     fs.mkdirSync(path.dirname(path.join(temporary,support)),{recursive:true});fs.writeFileSync(path.join(temporary,support),'export const control = true')
     git('add','.');git('commit','--quiet','-m','support');let head=git('rev-parse','HEAD')
@@ -86,12 +95,12 @@ it('executes the actual source fence against a real Git graph, exposing renames 
     // ancestry, source bytes and rename handling remain actual Git operations.
     const execute=(command:string,args:string[],options:object)=>{
       expect(command).toBe('git')
-      const result=execFileSync(command,args.map(value=>value.replace(currentBaseline,mappedBaseline)),options)
-      return args[0]==='merge-base'?String(result).replace(mappedBaseline,currentBaseline):result
+      const result=execFileSync(command,args.map(value=>value.replace(active.baseline,mappedBaseline)),options)
+      return args[0]==='merge-base'?String(result).replace(mappedBaseline,active.baseline):result
     }
     const hash=(value:Buffer)=>createHash('sha256').update(value).digest('hex')
-    const invoke=new Function('assert','execFileSync','currentBaseline','currentChangedPathPolicy','currentSourceInputs','hash','reviewBody',fs.readFileSync(path.join(app,'tests/auth-compatibility/current-case.mjs'),'utf8').split('export function assertCurrentSources')[1].split('export function assertCurrentArchive')[0].replace(/^/, 'function assertCurrentSources')+'; return assertCurrentSources')(assert,execute,currentBaseline,currentChangedPathPolicy,currentSourceInputs,hash,()=>{throw Error('No metadata fixture')})
-    expect(invoke({cwd:temporary,head,requestedHead:head}).profile.name).toBe('unchanged')
+    const invoke=new Function('assert','execFileSync','currentCase','currentChangedPathPolicy','currentSourceInputs','hash','reviewBody',fs.readFileSync(path.join(app,'tests/auth-compatibility/current-case.mjs'),'utf8').split('export function assertCurrentSources')[1].split('export function assertCurrentArchive')[0].replace(/^/, 'function assertCurrentSources')+'; return assertCurrentSources')(assert,execute,currentCase,currentChangedPathPolicy,currentSourceInputs,hash,()=>{throw Error('No metadata fixture')})
+    expect(invoke({cwd:temporary,head,requestedHead:head}).profile.name).toBe(active.name)
     expect(()=>invoke({cwd:temporary,head,requestedHead:'f'.repeat(40)})).toThrow('exact requested head')
     const deceptive=' identity-portal/tests/auth-compatibility/strange.mjs'
     fs.mkdirSync(path.dirname(path.join(temporary,deceptive)),{recursive:true});fs.writeFileSync(path.join(temporary,deceptive),'unreviewed')
@@ -100,6 +109,8 @@ it('executes the actual source fence against a real Git graph, exposing renames 
     git('rm',deceptive);git('commit','--quiet','-m','remove deceptive path')
     fs.mkdirSync(path.join(temporary,'identity-portal/lib/auth'),{recursive:true});git('mv',support,'identity-portal/lib/auth/new-control.mjs');git('commit','--quiet','-m','rename into product');head=git('rev-parse','HEAD')
     expect(()=>invoke({cwd:temporary,head,requestedHead:head})).toThrow('Unreviewed current dependency path')
+    git('checkout','--orphan','wrong-origin');git('add','.');git('commit','--quiet','-m','wrong origin');head=git('rev-parse','HEAD')
+    expect(()=>invoke({cwd:temporary,head,requestedHead:head})).toThrow()
   } finally {fs.rmSync(temporary,{recursive:true,force:true})}
 })
 

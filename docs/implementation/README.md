@@ -12,8 +12,8 @@ checkPaths:
   - GOAL.md
   - docs/design/README.md
 lastReviewedAt: 2026-12-12
-lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
-lastReviewedNote: "Identity #76 / PR #77: reviewed static production receipt comparison after CodeQL findings 12/13, preserving historical/current selection, all comparison negatives, auth/image assertions and source-bound revocation proof."
+lastReviewedCommit: a211c20d6440b9dc80d64071143bf3dcf859a664
+lastReviewedNote: "Identity #78 reviewed the narrow eligible auth cohort and exact known foundation origin;955 unrelated lock records per map, runtime/MQ pins, historical cases, identity/image assertions and hosted proof requirements remain intact."
 ---
 
 # 统一身份平台实施方案
