@@ -12,7 +12,7 @@ checkPaths:
   - GOAL.md
 lastReviewedAt: 2026-12-12
 lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
-lastReviewedNote: "Identity #76 / PR #77: reviewed the current monotonic Redis cutoff proof after hosted run48927881296, preserving historical marker assertions, signed identity, TTL, session/protected-route denial and cleanup."
+lastReviewedNote: "Identity #76 / PR #77: reviewed static production receipt comparison after CodeQL findings 12/13, preserving historical/current selection, all comparison negatives, auth/image assertions and source-bound revocation proof."
 ---
 
 # 完成定义(DoD)核对 — GOAL.md §7

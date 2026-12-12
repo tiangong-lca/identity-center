@@ -124,6 +124,13 @@ checks. PR #77 run48927881296 reached the current timestamp marker after passing
 both full UI suites and real MQ; its stale legacy-marker expectation is retained
 as failed evidence and corrected by this source-specific proof adapter.
 
+The final historical security comparison is an importable production seam. Unit
+controls pass fixture objects directly through that same seam, including missing
+UI/behavior and wrong-source negatives; they do not interpolate receipts into
+executable source or launch generated comparison programs. Registered historical
+security aliases still require the complete UI and security differential, while
+current regressions retain their separate comparison path.
+
 Historical auth, React, catalog and vulnerable-baseline security experiments stay
 independently selectable with their original baselines, hashes and behavioral
 assertions. The new case is a current-source regression, not a re-run or substitute

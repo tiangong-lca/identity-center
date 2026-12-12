@@ -10,6 +10,7 @@ import { IMAGE_TAGS, composeDocument, ownedLifecycle, attemptCleanup } from '../
 import { proofCase, CATALOG_BASELINE, assertCatalogVersions, assertCatalogUiReceipts, syntheticCatalogDocument } from '../auth-compatibility/catalog-case.mjs'
 import { emittedYamlWorker, classifyYamlWorker } from '../auth-compatibility/catalog-worker-identity.mjs'
 import { qualificationCase, assertQualificationManifest } from '../auth-compatibility/qualification-case.mjs'
+import { assertSelectedSecurityReceipts } from '../auth-compatibility/security-behavior-source.mjs'
 import { databaseCase } from '../auth-compatibility/database-case.mjs'
 import { combinedReactUi, assertFixedReactUiReceipts } from '../auth-compatibility/ui-plan.mjs'
 import { nativeInputState } from '../auth-compatibility/native-input-state'
@@ -219,7 +220,7 @@ it.each(['catalog-yaml', 'react19.3-catalog-fixed'])('invokes actual runner sour
     },
     IMAGE_TAGS, readinessFailureControl: async () => ({ controlled: true }), cancelled: false,
     variant: async (name: string, _root: string, _images: unknown, requested: string) => { expect(requested).toBe(head); events.push(['runner', name]); return name === 'baseline' ? baseline : candidate },
-    assertCatalogUiReceipts, assertFixedReactUiReceipts,
+    assertCatalogUiReceipts, assertFixedReactUiReceipts, assertSelectedSecurityReceipts,
     compareReceipts: (before: unknown, after: unknown) => { expect(before).toBe(baseline); expect(after).toBe(candidate); events.push(['comparison', selectedCase.baseline]); return { passed: true } },
     console: { log: () => {} }, redact: () => 'fixed-error',
   }

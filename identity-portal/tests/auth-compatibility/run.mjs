@@ -15,9 +15,9 @@ import { eslintConfigCase } from './framework-patch.mjs'
 import { databaseCase, databaseSource, installedDatabaseVersions } from './database-case.mjs'
 import { assertCatalogSources, assertCatalogUiReceipts } from './catalog-case.mjs'
 import { qualificationCase, assertQualificationSources, assertQualificationManifest, assertQualificationVersions, assertReactSourcePathFromGit } from './qualification-case.mjs'
-import { assertSecurityBehaviorReceipts, securityZodIdentity } from './security-behavior-source.mjs'
+import { assertSelectedSecurityReceipts, securityZodIdentity } from './security-behavior-source.mjs'
 import { assertSecuritySources, assertSecurityArchive, securityInstalledAssets } from './security-case.mjs'
-import { qualificationUiPlan, assertFixedReactUiReceipts, assertSecurityUiReceipts } from './ui-plan.mjs'
+import { qualificationUiPlan, assertFixedReactUiReceipts } from './ui-plan.mjs'
 import { emittedBrowserAssetPaths } from './browser-assets.mjs'
 import { emittedYamlWorker } from './catalog-worker-identity.mjs'
 import { badReadinessDocument, observeBadKeycloakHealth, classifyBadReadinessRejection, requireExpectedBadReadinessError, READINESS_CONTROL_WAIT_SECONDS } from './readiness-control.mjs'
@@ -475,10 +475,7 @@ async function main() {
     assert.equal(cancelled, false, 'Cancelled proof cannot qualify')
     if (selectedCase.name === 'catalog-yaml') assertCatalogUiReceipts(baseline, candidate)
     if (selectedCase.name === 'react19.3-catalog-fixed') assertFixedReactUiReceipts(baseline, candidate)
-    if (selectedCase.name === 'security-audit') {
-      assertSecurityUiReceipts(baseline, candidate)
-      assertSecurityBehaviorReceipts(baseline, candidate)
-    }
+    assertSelectedSecurityReceipts(selectedCase.name, baseline, candidate)
     if (currentRegression) for (const receipt of [baseline, candidate]) assert.deepEqual(receipt.mq, { executed: true, passed: true, version: receipt.versions.amqplib }, 'Both variants require actual MQ regression')
     const comparison = compareReceipts(baseline, candidate)
     if (sourceCase.name === databaseCase) {
