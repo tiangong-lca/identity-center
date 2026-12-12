@@ -22,7 +22,7 @@ export function currentProfile(manifest, lock) {
 const metadata = new Set(['AGENTS.md','GOAL.md','.docpact/config.yaml','docs/README.md','docs/design/README.md','docs/implementation/README.md','docs/implementation/definition-of-done.md','docs/design/03-governance/02-deployment-operations-design/README.md','identity-portal/deploy/runbooks/README.md'])
 export function currentChangedPathPolicy(file) {
   if (['identity-portal/package.json','identity-portal/pnpm-lock.yaml'].includes(file)) return 'bound-input'
-  if (file.startsWith('identity-portal/tests/auth-compatibility/') || /^identity-portal\/tests\/unit\/(?:auth-compatibility-harness|catalog-qualification|security-qualification|database-cohort|image-security-proof|auth-image-cleanup|current-dependency-case)\.test\.ts$/u.test(file) || ['.github/workflows/ci.yml','.github/workflows/auth-compatibility.yml'].includes(file)) return 'qualification-support'
+  if (file.startsWith('identity-portal/tests/auth-compatibility/') || /^identity-portal\/tests\/unit\/(?:auth-compatibility-harness|catalog-qualification|security-qualification|security-behavior|database-cohort|image-security-proof|auth-image-cleanup|current-dependency-case)\.test\.ts$/u.test(file) || ['.github/workflows/ci.yml','.github/workflows/auth-compatibility.yml'].includes(file)) return 'qualification-support'
   if (metadata.has(file)) return 'review-metadata'
   if (['docs/guides/dependency-maintenance.md','docs/references/2026-07-02-l0-dependency-versions.md'].includes(file)) return 'qualification-doc'
   assert.fail(`Unreviewed current dependency path: ${file}`)

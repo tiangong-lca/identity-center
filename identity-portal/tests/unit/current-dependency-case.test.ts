@@ -33,6 +33,8 @@ it('keeps historical cases separate and binds one exact current baseline and ind
 it('rejects unknown or renamed product inputs, mixed profiles and wrong installed auth/MQ versions',()=>{
   for (const file of ['--library-css','identity-portal/lib/auth/session.ts','identity-portal/lib/mq/rabbitmq-adapter.ts','identity-portal/deploy/docker/Dockerfile','new-config.json']) expect(()=>currentChangedPathPolicy(file)).toThrow('Unreviewed current dependency path')
   expect(currentChangedPathPolicy('identity-portal/tests/auth-compatibility/new-control.mjs')).toBe('qualification-support')
+  expect(currentChangedPathPolicy('identity-portal/tests/unit/security-behavior.test.ts')).toBe('qualification-support')
+  expect(()=>currentChangedPathPolicy('identity-portal/tests/unit/security-behavior-extra.test.ts')).toThrow()
   for (const profile of Object.values(currentProfiles)) {
     const versions = {next:'16.4.6',react:'19.3.1','react-dom':'19.3.1','@types/react':'19.3.0','@types/react-dom':'19.3.0',...profile.versions}
     expect(()=>assertCurrentVersions(versions,profile)).not.toThrow()
