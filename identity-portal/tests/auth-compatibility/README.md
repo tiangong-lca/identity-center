@@ -3,7 +3,7 @@
 ## Current dependency regression — Identity #76
 
 The automatic workflow now selects the separate current-source case described in
-[dependency maintenance](../../../docs/guides/dependency-maintenance.md#current-dependency-regression-identity-76). It binds Main0db1b36 and exact independent unchanged/auth59/queues60 graph identities,
+[dependency maintenance](../../../docs/guides/dependency-maintenance.md#current-dependency-regression-identity-76). It binds Main0db1b36 and the unchanged foundation graph; experimental broad dependency locks are rejected. It
 retains native security image checks and full auth/UI negatives, and adds actual
 RabbitMQ adapter regression in both variants. Earlier experiments below remain
 unchanged historical cases; their vulnerable baseline is never retargeted.

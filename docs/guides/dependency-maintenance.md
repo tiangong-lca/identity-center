@@ -96,17 +96,18 @@ replace fresh hosted CI, independent review or required workspace integration.
 ## Current dependency regression (Identity #76)
 
 The automatic workflow selects `current-dependencies-2026-12-12`, anchored to
-accepted Main `0db1b36f3986a9310b9930a5f5bd568149c905fe`. Exact independent
-manifest/lock pairs identify unchanged dependencies (Actions-only proposals),
-#59 auth clients, and #60 queues. Mixed or unknown pairs fail admission. Complete
+accepted Main `0db1b36f3986a9310b9930a5f5bd568149c905fe`. The foundation admits only the exact unchanged manifest/lock pair for
+Actions-only qualification. Experimental whole-lock profiles from #59/#60 are
+rejected. Dependency steps require separately reviewed narrow cohorts and matching
+known baselines; mixed or unknown pairs fail admission. Complete
 Git history, requested-head/ancestry checks, rename-exposing path inspection and
 byte-bound security inputs run before any image build. Product, deployment and
 unknown path changes fail; documentation review metadata remains constrained.
 
 Both native images retain the restricted filesystem/security inspection. The
 new case adds exact current auth/MQ versions and the reviewed database closure
-without changing historical inventories. The candidate lock is the source of the
-bound package graph; graph differences remain visible in the recorded cohort.
+without changing historical inventories. The exact reviewed lock is the source of the bound graph. Unrelated resolver
+churn is not admitted by copying a proposal lock or changing its recorded digest.
 The unchanged full auth/session/JWKS/Redis controls and complete broad/catalog UI
 run against BOTH current-source variants. An additional fresh digest-resolved
 RabbitMQ fixture uses synthetic credentials, distinct loopback port, owned volume

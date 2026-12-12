@@ -484,8 +484,9 @@ regression anchors accepted Main0db1b36 rather than rewriting historical evidenc
 #59 proposes Keycloak admin client26.8.2 and jose6.2.19, with60 changed package and93
 changed snapshot records; #60 proposes amqplib2.4.3, with54/58. Both also resolve
 Rolldown/OXC/native-WASM internals, PostCSS, source-map-js, brace-expansion and
-other transitive records. These exact whole-lock cohorts remain independently
-bound; passing a manifest-only check does not qualify that resolver scope. No
+other transitive records. These original whole-lock cohorts are not accepted by the foundation. Narrow
+replacement cohorts need independent review; passing a manifest-only check does
+not qualify unrelated resolver scope. No
 product dependency is upgraded by the CI repair. Combining proposals or changing
 their graph requires a new reviewed cohort and fresh full proof.
 

@@ -10,13 +10,11 @@ export const currentCase = 'current-dependencies-2026-12-12'
 export const currentBaseline = '0db1b36f3986a9310b9930a5f5bd568149c905fe'
 export const currentProfiles = Object.freeze({
   unchanged: { manifest: databaseSource.manifest, lock: databaseSource.lock, versions: { jose: '6.2.12', '@keycloak/keycloak-admin-client': '26.8.1', amqplib: '2.0.1' } },
-  auth59: { manifest: '94ecd3f74a6185b9fc4aad68f9b461f812f683ad8583c32292f05af46f1f2c91', lock: '7a5b24a1c858834b92de6bfc332f8f66a8ed12b0033c053d0173acedddda0f41', versions: { jose: '6.2.19', '@keycloak/keycloak-admin-client': '26.8.2', amqplib: '2.0.1' } },
-  queues60: { manifest: 'ae954f35de2ab17437f91605d700c1fdfa751cac931ff7b15b351733e6d16ec5', lock: 'ecea350f7c8ce5a9c68a508eb4425ffaa38f92c85c9dbf656479bbee2047f088', versions: { jose: '6.2.12', '@keycloak/keycloak-admin-client': '26.8.1', amqplib: '2.4.3' } },
 })
 const hash = value => createHash('sha256').update(value).digest('hex')
 export function currentProfile(manifest, lock) {
   const selected = Object.entries(currentProfiles).find(([, value]) => value.manifest === hash(manifest) && value.lock === hash(lock))
-  assert.ok(selected, 'Unreviewed current dependency cohort: manifest and lock must match one exact independent proposal')
+  assert.ok(selected, 'Unreviewed current dependency cohort: manifest and lock must match one reviewed exact cohort')
   return { name: selected[0], ...selected[1] }
 }
 const metadata = new Set(['AGENTS.md','GOAL.md','.docpact/config.yaml','docs/README.md','docs/design/README.md','docs/implementation/README.md','docs/implementation/definition-of-done.md','docs/design/03-governance/02-deployment-operations-design/README.md','identity-portal/deploy/runbooks/README.md'])

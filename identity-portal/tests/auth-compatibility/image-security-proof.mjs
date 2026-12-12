@@ -80,7 +80,7 @@ export function buildExpected(root, source, sourceCase = 'security-audit') {
  for(const[file,digest]of Object.entries(inputHashes)){assert.match(digest,/^[a-f0-9]{64}$/);assert.equal(sha(fs.readFileSync(path.join(root,file))),digest,'Host expected source input mismatch')}
  const patched = sourceCase === currentCase || frameworkSource(sourceCase)
  const packageVersions = sourceCase === currentCase
-   ? { ...EXPECTED_PACKAGE_VERSIONS, next: [frameworkVersion], ...Object.fromEntries(Object.entries(databaseVersions).map(([name,version])=>[name,[version]])), ...Object.fromEntries(Object.entries(current.profile.versions).map(([name,version])=>[name,[version]])), ...(current.profile.name !== 'unchanged' ? {'brace-expansion':['1.1.22','5.0.12'],'source-map-js':['1.3.0']} : {}) }
+   ? { ...EXPECTED_PACKAGE_VERSIONS, next: [frameworkVersion], ...Object.fromEntries(Object.entries(databaseVersions).map(([name,version])=>[name,[version]])), ...Object.fromEntries(Object.entries(current.profile.versions).map(([name,version])=>[name,[version]])) }
    : sourceCase === databaseCase
    ? { ...EXPECTED_PACKAGE_VERSIONS, next: [frameworkVersion], ...Object.fromEntries(Object.entries(databaseVersions).map(([name, version]) => [name, [version]])) }
    : patched ? { ...EXPECTED_PACKAGE_VERSIONS, next: [frameworkVersion] } : EXPECTED_PACKAGE_VERSIONS

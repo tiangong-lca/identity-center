@@ -19,6 +19,7 @@ const baselineLock = gunzipSync(Buffer.from(retained.lockGzipBase64,'base64'))
 it('keeps historical cases separate and binds one exact current baseline and independent cohort',()=>{
   expect(qualificationCase(currentCase)).toEqual({name:currentCase,baseline:currentBaseline,behaviorCase:'react19.3-catalog-fixed'})
   expect(qualificationCase(databaseCase).baseline).toBe('68e1fafce35e7e931ee0e7c65b5c6e0b4ccf8e8b')
+  expect(Object.keys(currentProfiles)).toEqual(['unchanged'])
   expect(currentProfile(retained.manifest,baselineLock).name).toBe('unchanged')
   expect(()=>currentProfile(retained.manifest+' ',baselineLock)).toThrow('Unreviewed current dependency cohort')
   expect(()=>currentProfile(retained.manifest,Buffer.concat([baselineLock,Buffer.from(' ')]))).toThrow()
