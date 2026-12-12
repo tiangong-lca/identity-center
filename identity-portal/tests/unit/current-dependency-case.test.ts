@@ -92,6 +92,11 @@ it('executes the actual source fence against a real Git graph, exposing renames 
     const invoke=new Function('assert','execFileSync','currentBaseline','currentChangedPathPolicy','currentSourceInputs','hash','reviewBody',fs.readFileSync(path.join(app,'tests/auth-compatibility/current-case.mjs'),'utf8').split('export function assertCurrentSources')[1].split('export function assertCurrentArchive')[0].replace(/^/, 'function assertCurrentSources')+'; return assertCurrentSources')(assert,execute,currentBaseline,currentChangedPathPolicy,currentSourceInputs,hash,()=>{throw Error('No metadata fixture')})
     expect(invoke({cwd:temporary,head,requestedHead:head}).profile.name).toBe('unchanged')
     expect(()=>invoke({cwd:temporary,head,requestedHead:'f'.repeat(40)})).toThrow('exact requested head')
+    const deceptive=' identity-portal/tests/auth-compatibility/strange.mjs'
+    fs.mkdirSync(path.dirname(path.join(temporary,deceptive)),{recursive:true});fs.writeFileSync(path.join(temporary,deceptive),'unreviewed')
+    git('add','.');git('commit','--quiet','-m','leading whitespace path');head=git('rev-parse','HEAD')
+    expect(()=>invoke({cwd:temporary,head,requestedHead:head})).toThrow('Unreviewed current dependency path')
+    git('rm',deceptive);git('commit','--quiet','-m','remove deceptive path')
     fs.mkdirSync(path.join(temporary,'identity-portal/lib/auth'),{recursive:true});git('mv',support,'identity-portal/lib/auth/new-control.mjs');git('commit','--quiet','-m','rename into product');head=git('rev-parse','HEAD')
     expect(()=>invoke({cwd:temporary,head,requestedHead:head})).toThrow('Unreviewed current dependency path')
   } finally {fs.rmSync(temporary,{recursive:true,force:true})}

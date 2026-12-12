@@ -44,7 +44,8 @@ export function assertCurrentSources({cwd,head,requestedHead}) {
   assert.equal(head,requestedHead,'Candidate must be the exact requested head')
   assert.notEqual(head,currentBaseline)
   assert.equal(git('merge-base',currentBaseline,head),currentBaseline,'Current baseline ancestry required')
-  for (const file of git('diff','--name-only','--no-renames','-z',currentBaseline,head).split('\0').filter(Boolean)) {
+  const changed = execFileSync('git',['diff','--name-only','--no-renames','-z',currentBaseline,head],{cwd,encoding:'utf8',maxBuffer:4*1024*1024})
+  for (const file of changed.split('\0').filter(Boolean)) {
     if (currentChangedPathPolicy(file) === 'review-metadata') assert.equal(reviewBody(execFileSync('git',['show',`${head}:${file}`],{cwd})),reviewBody(execFileSync('git',['show',`${currentBaseline}:${file}`],{cwd})),'Review metadata cannot change product policy')
   }
   const inputs = currentSourceInputs(cwd,head)
