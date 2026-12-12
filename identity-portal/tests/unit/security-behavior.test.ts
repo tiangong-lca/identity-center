@@ -1,7 +1,9 @@
+import { combinedReactUi } from '../auth-compatibility/ui-plan.mjs'
+import { currentCase } from '../auth-compatibility/current-case.mjs'
+import { qualificationCase } from '../auth-compatibility/qualification-case.mjs'
 import { expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import os from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
@@ -9,7 +11,7 @@ import { createRequire } from 'node:module'
 const z=createRequire(import.meta.url)('zod') as typeof import('zod')
 import { zodControl, executeSecurityBehavior } from '../auth-compatibility/security-behavior'
 import { SECURITY_BASELINE, SECURITY_ORIGINAL_ASSETS } from '../auth-compatibility/security-case.mjs'
-import { assertSecurityBehavior, assertSecurityBehaviorReceipts, securitySanitizerModules, securityZodIdentity, securityParsedSource } from '../auth-compatibility/security-behavior-source.mjs'
+import { assertSecurityBehavior, assertSecurityBehaviorReceipts, assertSelectedSecurityReceipts, securitySanitizerModules, securityZodIdentity, securityParsedSource } from '../auth-compatibility/security-behavior-source.mjs'
 const hash=(value:string|Buffer)=>createHash('sha256').update(value).digest('hex')
 
 function summary(variant:'baseline'|'candidate') {
@@ -154,7 +156,7 @@ it('executes the actual browser source hook before listener detachment and logou
   const end=source.indexOf("    const callbackFile",start)
   expect(start).toBeGreaterThan(-1);expect(end).toBeGreaterThan(start)
   const code=source.slice(start,end).replace(/    } else if \(plan\.knownDefectiveSkip\)[\s\S]*?\n    await admin/,'\n    await admin')
-  const events:string[]=[];const errors={page:0,console:0};const deps={expect,errors,c:{qualificationCase:'security-audit',userId:'synthetic'},page:{off:()=>events.push('detach')},pageError:()=>{},consoleError:()=>{},qualifySecurityBehavior:async()=>{await Promise.resolve();events.push('behavior')},admin:{logoutUserSessions:async()=>events.push('logout')}}
+  const events:string[]=[];const errors={page:0,console:0};const deps={expect,errors,qualificationCase,c:{qualificationCase:'security-audit',userId:'synthetic'},page:{off:()=>events.push('detach')},pageError:()=>{},consoleError:()=>{},qualifySecurityBehavior:async()=>{await Promise.resolve();events.push('behavior')},admin:{logoutUserSessions:async()=>events.push('logout')}}
   const emitted=ts.transpileModule(`async function invoke(){${code}}`,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText
   await new Function(...Object.keys(deps),emitted+';return invoke()')(...Object.values(deps))
   expect(events).toEqual(['behavior','detach','detach','logout'])
@@ -164,18 +166,29 @@ it('executes the actual browser source hook before listener detachment and logou
   expect(events).toEqual(['behavior'])
 })
 
-it('executes actual final security runner comparison in an inert subprocess and rejects missing or wrong-source receipt',()=>{
-  const source=fs.readFileSync(path.resolve(__dirname,'../auth-compatibility/run.mjs'),'utf8')
-  const start=source.indexOf("    if (selectedCase.name === 'security-audit') {\n      assertSecurityUiReceipts")
-  const end=source.indexOf('    const comparison',start)
-  expect(start).toBeGreaterThan(-1);expect(end).toBeGreaterThan(start)
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'identity48-behavior-wiring-'))
-  try{
-    const script=path.join(root,'inert.mjs');const moduleUrl=new URL('../auth-compatibility/security-behavior-source.mjs',import.meta.url).href
-    fs.writeFileSync(script,`import {assertSecurityBehaviorReceipts} from ${JSON.stringify(moduleUrl)};const selectedCase={name:'security-audit'};const assertSecurityUiReceipts=()=>{};const baseline=${JSON.stringify(summary('baseline'))};const candidate=${JSON.stringify(summary('candidate'))};if(process.argv[2]==='missing')delete candidate.securityBehavior;if(process.argv[2]==='wrong')candidate.securityBehavior.source='f'.repeat(40);${source.slice(start,end)};console.log('inert-security-comparison-passed');`)
-    expect(execFileSync(process.execPath,[script],{encoding:'utf8'}).trim()).toBe('inert-security-comparison-passed')
-    for(const control of ['missing','wrong'])expect(()=>execFileSync(process.execPath,[script,control],{encoding:'utf8',stdio:'pipe'})).toThrow()
-  }finally{fs.rmSync(root,{recursive:true,force:true})}
+function completeSecuritySummary(variant: 'baseline' | 'candidate') {
+  const errors = { page: 0, console: 0 }
+  const broad = { passed: true, errors, firstRenderHydration: true, clientNavigation: true, realFormAndReadback: true, radixFocusTrapAndRestore: true, monacoEditAndApply: true, localesAndThemes: true, syntheticDataOnly: true }
+  const catalog = { executed: true, passed: true, errors, schemaWorker: true, keyboardApplyReadback: true, spaDisposalReopen: true, exactBufferRestored: true, syntheticDataOnly: true, yamlWorkers: 2, yamlWorkersClosed: 2, unrecognizedWorkers: 0, undoSteps: [5, 5] }
+  return { ...summary(variant), ui: combinedReactUi('security-audit', variant, broad, catalog, errors) }
+}
+
+it.each(['security-audit', 'next-16.4.6', 'eslint-config-next-16.4.6', 'database-2026-11-19'])('uses the static production security comparison for historical case %s', name => {
+  const baseline = completeSecuritySummary('baseline')
+  const candidate = completeSecuritySummary('candidate')
+  expect(assertSelectedSecurityReceipts(name, baseline, candidate)).toBe(true)
+  expect(() => assertSelectedSecurityReceipts(name, baseline, { ...candidate, securityBehavior: undefined })).toThrow()
+  expect(() => assertSelectedSecurityReceipts(name, baseline, { ...candidate, securityBehavior: { ...candidate.securityBehavior, source: 'f'.repeat(40) } })).toThrow()
+  expect(() => assertSelectedSecurityReceipts(name, baseline, { ...candidate, ui: undefined })).toThrow()
+})
+
+it('keeps current regression distinct and rejects unknown comparison selectors', () => {
+  for (const name of [currentCase, 'react19.3-catalog-fixed']) expect(assertSelectedSecurityReceipts(name, undefined, undefined)).toBe(false)
+  expect(() => assertSelectedSecurityReceipts('unreviewed', undefined, undefined)).toThrow()
+  const source = fs.readFileSync(path.resolve(__dirname, '../auth-compatibility/run.mjs'), 'utf8')
+  const call = 'assertSelectedSecurityReceipts(selectedCase.name, baseline, candidate)'
+  expect(source).toContain(call)
+  expect(source.indexOf(call)).toBeLessThan(source.indexOf('    const comparison'))
 })
 
 it('uses the actual own frozen Zod public object schemas in both jitless modes and restores config',()=>{

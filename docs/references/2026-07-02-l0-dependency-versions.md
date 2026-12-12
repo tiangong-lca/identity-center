@@ -1,6 +1,6 @@
 ---
-lastReviewedAt: 2026-11-19
-lastReviewedCommit: 65a4de21e933e5c97f00d1a625889ae5713313b7
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
 ---
 
 # L0 依赖版本查证记录(2026-07-02)
@@ -472,3 +472,37 @@ recorded in the [dependency maintenance guide](../guides/dependency-maintenance.
 Only the exact observed EC2 profile changes; other image layouts record a fixed
 no-op reason. Context and actual IO failures remain errors, and the original
 complete qualification and budgets still decide acceptance.
+
+
+## 2026-12-12 dependency proposal and CI qualification
+
+Identity #76 inspected actual #59 (359f730), #60 (c0c1b87) and #75 (559ae82).
+The first two fail November source/image pins, while #75 reaches the old source
+fence and rejects the deleted init artifact `--library-css`. The new current
+regression anchors accepted Main0db1b36 rather than rewriting historical evidence.
+
+#59 proposes Keycloak admin client26.8.2 and jose6.2.19, with60 changed package and93
+changed snapshot records; #60 proposes amqplib2.4.3, with54/58. Both also resolve
+Rolldown/OXC/native-WASM internals, PostCSS, source-map-js, brace-expansion and
+other transitive records. These original whole-lock cohorts are not accepted by the foundation. Narrow
+replacement cohorts need independent review; passing a manifest-only check does
+not qualify unrelated resolver scope. No
+product dependency is upgraded by the CI repair. Combining proposals or changing
+their graph requires a new reviewed cohort and fresh full proof.
+
+Authoritative upstream checks on2026-12-12 report stable
+[Keycloak26.8.2](https://github.com/keycloak/keycloak/releases/tag/26.8.2),
+[jose6.3.1](https://github.com/panva/jose/releases/tag/v6.3.1), and
+[amqplib2.4.4](https://github.com/amqp-node/amqplib/releases/tag/v2.4.4). The latter
+two are newer than the actual proposals; this CI repair does not silently expand
+their scope. Context7 served current jose docs and amqplib2.4.2 as its closest
+indexed2.4.x documentation; Keycloak documentation fell back to26.8.1. Existing public API families remain in use; actual
+compatibility must come from the exact frozen graph and hosted fixtures.
+
+[setup-node7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0) is the
+verified latest stable action; both workflows pin its executable
+[8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce](https://github.com/actions/setup-node/commit/8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce),
+retaining Node24.22.1 and exact pnpm11.9.0/integrity. Application and action
+runtimes remain separate. The RabbitMQ test fixture reuses the existing4-management
+image family and records its resolved immutable repository digest for both variants;
+no production broker, Keycloak realm or external identity credential is used.

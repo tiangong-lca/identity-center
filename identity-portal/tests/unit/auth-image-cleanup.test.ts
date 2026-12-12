@@ -110,7 +110,7 @@ else process.exit(96)
   fs.writeFileSync(path.join(tmp, 'step.sh'), script)
   const child = spawn('bash', [path.join(tmp, 'step.sh')], {
     cwd: portal, detached: true, stdio: 'pipe',
-    env: { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FAKE_STATE: stateFile, FAKE_MODE: mode, FAKE_SOURCE: source, GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', RUNNER_TEMP: tmp },
+    env: { ...process.env, PATH: `${tmp}:${process.env.PATH}`, FAKE_STATE: stateFile, FAKE_MODE: mode, FAKE_SOURCE: source, AUTH_PROOF_CASE: 'current-dependencies-2026-12-12', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '1', RUNNER_TEMP: tmp },
   })
   let stderr = ''
   child.stdout.resume()

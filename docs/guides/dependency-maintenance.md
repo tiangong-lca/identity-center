@@ -11,9 +11,9 @@ checkPaths:
   - .github/dependabot.yml
   - identity-portal/pnpm-lock.yaml
   - docs/guides/dependency-maintenance.md
-lastReviewedAt: 2026-11-25
-lastReviewedCommit: fe8933b9b592fde21392ea8add13731c2827448e
-lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
+lastReviewedNote: "Identity #76 reviewed separate exact current-baseline auth/MQ dependency regression, independent cohort and image bindings, and early source admission; historical vulnerable-baseline cases, identity assertions, production boundaries and required hosted proof remain intact."
 ---
 
 # Dependency maintenance
@@ -92,6 +92,58 @@ The bounded [2026-10-17 Next qualification](../references/2026-07-02-l0-dependen
 records the selected framework/lint versions, preserved compatibility pins and
 local source-only evidence for Identity #32 / original PR #31. It does not
 replace fresh hosted CI, independent review or required workspace integration.
+
+## Current dependency regression (Identity #76)
+
+The automatic workflow selects `current-dependencies-2026-12-12`, anchored to
+accepted Main `0db1b36f3986a9310b9930a5f5bd568149c905fe`. The foundation admits only the exact unchanged manifest/lock pair for
+Actions-only qualification. Experimental whole-lock profiles from #59/#60 are
+rejected. Dependency steps require separately reviewed narrow cohorts and matching
+known baselines; mixed or unknown pairs fail admission. Complete
+Git history, requested-head/ancestry checks, rename-exposing path inspection and
+byte-bound security inputs run before any image build. Product, deployment and
+unknown path changes fail; documentation review metadata remains constrained.
+
+Both native images retain the restricted filesystem/security inspection. The
+new case adds exact current auth/MQ versions and the reviewed database closure
+without changing historical inventories. The exact reviewed lock is the source of the bound graph. Unrelated resolver
+churn is not admitted by copying a proposal lock or changing its recorded digest.
+The unchanged full auth/session/JWKS/Redis controls and complete broad/catalog UI
+run against BOTH current-source variants. An additional fresh digest-resolved
+RabbitMQ fixture uses synthetic credentials, distinct loopback port, owned volume
+and existing project cleanup. Both variants must execute the actual MQ adapter
+integration tests (health, confirmed publish/consume/ack, and nack/error handling).
+
+The current case binds the observed Redis subject-revocation marker to the
+accepted source contract: a canonical safe integer millisecond cutoff, advancing
+its prior value and bounded by the actual logout operation (including the
+product's same-millisecond monotonic increment). Historical cases retain their
+exact legacy `1` assertion. Neither marker format substitutes for signed callback,
+owned subject, TTL, actual pre-existing-session denial or protected-route401
+checks. PR #77 run48927881296 reached the current timestamp marker after passing
+both full UI suites and real MQ; its stale legacy-marker expectation is retained
+as failed evidence and corrected by this source-specific proof adapter.
+
+The final historical security comparison is an importable production seam. Unit
+controls pass fixture objects directly through that same seam, including missing
+UI/behavior and wrong-source negatives; they do not interpolate receipts into
+executable source or launch generated comparison programs. Registered historical
+security aliases still require the complete UI and security differential, while
+current regressions retain their separate comparison path.
+
+Historical auth, React, catalog and vulnerable-baseline security experiments stay
+independently selectable with their original baselines, hashes and behavioral
+assertions. The new case is a current-source regression, not a re-run or substitute
+for their historical security differential. Their unit fixtures now bind retained
+historical manifest/lock bytes instead of equating the live proposal to an old
+candidate. Unknown current profiles still fail; a passing routing/source check is
+not interoperability evidence.
+
+From a clean committed checkout, run `AUTH_PROOF_CASE=current-dependencies-2026-12-12 AUTH_PROOF_HEAD="$(git rev-parse HEAD)" node tests/auth-compatibility/run.mjs --validate-sources`
+in `identity-portal/`. This mode performs no Docker operation. Full proof retains
+the admitted ephemeral hosted Linux context, exact Node/pnpm, synthetic services,
+image checks, deadlines, negative controls and verified cleanup. Local unit/build
+passes never replace fresh hosted image, auth and MQ evidence.
 
 ## Bounded auth-client interoperability proof (Identity #34)
 

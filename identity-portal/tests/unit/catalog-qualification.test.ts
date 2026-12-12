@@ -10,6 +10,7 @@ import { IMAGE_TAGS, composeDocument, ownedLifecycle, attemptCleanup } from '../
 import { proofCase, CATALOG_BASELINE, assertCatalogVersions, assertCatalogUiReceipts, syntheticCatalogDocument } from '../auth-compatibility/catalog-case.mjs'
 import { emittedYamlWorker, classifyYamlWorker } from '../auth-compatibility/catalog-worker-identity.mjs'
 import { qualificationCase, assertQualificationManifest } from '../auth-compatibility/qualification-case.mjs'
+import { assertSelectedSecurityReceipts } from '../auth-compatibility/security-behavior-source.mjs'
 import { databaseCase } from '../auth-compatibility/database-case.mjs'
 import { combinedReactUi, assertFixedReactUiReceipts } from '../auth-compatibility/ui-plan.mjs'
 import { nativeInputState } from '../auth-compatibility/native-input-state'
@@ -166,7 +167,7 @@ it('the actual entrypoint validates a real Git tree and rejects unrelated paths,
 
 it('retains exact catalog owner paths in the secretless exact-head security workflow', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../../../.github/workflows/auth-compatibility.yml'), 'utf8')
-  const workflow = load(source) as { on: { pull_request: { paths: string[] } }; permissions: Record<string, string>; jobs: Record<string, { steps: Array<{ env?: Record<string, string>; with?: Record<string, unknown>; run?: string }> }> }
+  const workflow = load(source) as { on: { pull_request: { paths: string[] } }; permissions: Record<string, string>; jobs: Record<string, { env: Record<string,string>; steps: Array<{ env?: Record<string, string>; with?: Record<string, unknown>; run?: string }> }> }
   expect(Object.keys(workflow.on)).toEqual(['pull_request'])
   expect(workflow.permissions).toEqual({ contents: 'read' })
   const paths = workflow.on.pull_request.paths
@@ -174,8 +175,9 @@ it('retains exact catalog owner paths in the secretless exact-head security work
   expect(paths).toContain('identity-portal/features/catalog/catalog-editor-impl.tsx')
   expect(paths).not.toContain('identity-portal/**')
   const steps = workflow.jobs['auth-compatibility'].steps
-  const runner = steps.find(step => step.env?.AUTH_PROOF_CASE)
-  expect(runner?.env).toEqual({ AUTH_PROOF_HEAD: '${{ github.event.pull_request.head.sha }}', AUTH_PROOF_CASE: 'database-2026-11-19' })
+  const runner = steps.find(step => step.run === 'node tests/auth-compatibility/run.mjs')
+  expect(workflow.jobs['auth-compatibility'].env.AUTH_PROOF_CASE).toBe('current-dependencies-2026-12-12')
+  expect(runner?.env).toEqual({ AUTH_PROOF_HEAD: '${{ github.event.pull_request.head.sha }}' })
   expect(runner?.run).toBe('node tests/auth-compatibility/run.mjs')
   expect(steps[0].with?.ref).toBe('${{ github.event.pull_request.head.sha }}')
   expect(steps[0].with?.['persist-credentials']).toBe(false)
@@ -218,7 +220,7 @@ it.each(['catalog-yaml', 'react19.3-catalog-fixed'])('invokes actual runner sour
     },
     IMAGE_TAGS, readinessFailureControl: async () => ({ controlled: true }), cancelled: false,
     variant: async (name: string, _root: string, _images: unknown, requested: string) => { expect(requested).toBe(head); events.push(['runner', name]); return name === 'baseline' ? baseline : candidate },
-    assertCatalogUiReceipts, assertFixedReactUiReceipts,
+    assertCatalogUiReceipts, assertFixedReactUiReceipts, assertSelectedSecurityReceipts,
     compareReceipts: (before: unknown, after: unknown) => { expect(before).toBe(baseline); expect(after).toBe(candidate); events.push(['comparison', selectedCase.baseline]); return { passed: true } },
     console: { log: () => {} }, redact: () => 'fixed-error',
   }
@@ -237,7 +239,7 @@ it.each(['catalog-yaml', 'react19.3-catalog-fixed'])('invokes actual runner sour
   const variantStart = source.indexOf('async function variant(')
   const prefixEnd = source.indexOf('\n  const app = ', variantStart)
   const archives: string[] = []
-  const prefixDependencies = { BASELINE: selectedCase.baseline, sourceRoot: '/inert/source', infraEnv: {}, path,
+  const prefixDependencies = { sourceCase: selectedCase, BASELINE: selectedCase.baseline, sourceRoot: '/inert/source', infraEnv: {}, path,
     newFixture: async () => ({ directory: '/inert/owned' }), fs: { mkdirSync: () => {} },
     execFileSync: (command: string, args: string[]) => { if (command === 'git') { archives.push(args.at(-1)!); return Buffer.from('inert archive') } expect(command).toBe('tar'); return Buffer.alloc(0) },
   }

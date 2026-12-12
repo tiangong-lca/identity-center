@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
+import { qualificationCase } from './qualification-case.mjs'
+import { assertSecurityUiReceipts } from './ui-plan.mjs'
 import { SECURITY_BASELINE, SECURITY_ORIGINAL_ASSETS, SECURITY_UPSTREAM } from './security-case.mjs'
 function nodeEval(app,code){try{return execFileSync(process.execPath,['--input-type=module','--eval',code],{cwd:app,encoding:'utf8',timeout:10000,maxBuffer:65536,stdio:['ignore','pipe','pipe'],env:nodeEnvironment()})}catch{throw new Error('Owned Zod source operation failed')}}
 const nodeEnvironment=()=>Object.fromEntries(['PATH','LANG','TZ'].filter(key=>process.env[key]).map(key=>[key,process.env[key]]))
@@ -109,6 +111,15 @@ export function assertSecurityBehavior(summary, variant) {
   }
 }
 export function assertSecurityBehaviorReceipts(baseline,candidate){assertSecurityBehavior(baseline,'baseline');assertSecurityBehavior(candidate,'candidate')}
+
+// Static production seam: fixture objects remain data, never generated code.
+export function assertSelectedSecurityReceipts(name, baseline, candidate) {
+  const selected = qualificationCase(name)
+  if ((selected.behaviorCase ?? selected.name) !== 'security-audit') return false
+  assertSecurityUiReceipts(baseline, candidate)
+  assertSecurityBehaviorReceipts(baseline, candidate)
+  return true
+}
 
 export function securityZodIdentity(app,format='commonjs',resolvedEntry) {
   const require=createRequire(path.join(app,'package.json'))

@@ -10,9 +10,9 @@ whenToUpdate: 设计文档集目录结构、评审状态或收录范围发生变
 checkPaths:
   - docs/design/README.md
   - docs/README.md
-lastReviewedAt: 2026-12-07
-lastReviewedCommit: b30fb1ddc5e398b654740973dda8eb4d90a7ddf6
-lastReviewedNote: "Identity #58 reviewed the exact observed EC2-only hosted transport correction, zero-write non-applicable outcomes and hard context/IO failures. Existing dependency, signature, auth/image, timeout/retry, product/DB and retained #49/#51/#52 boundaries remain unchanged."
+lastReviewedAt: 2026-12-12
+lastReviewedCommit: 0db1b36f3986a9310b9930a5f5bd568149c905fe
+lastReviewedNote: "Identity #76 reviewed current-baseline auth/MQ qualification without changing architecture or design behavior; historical security evidence and production boundaries remain intact."
 ---
 
 # 统一身份与用户门户设计文档集

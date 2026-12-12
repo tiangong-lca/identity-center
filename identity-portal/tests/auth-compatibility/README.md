@@ -1,8 +1,16 @@
 # Auth dependency interoperability proof
 
+## Current dependency regression — Identity #76
+
+The automatic workflow now selects the separate current-source case described in
+[dependency maintenance](../../../docs/guides/dependency-maintenance.md#current-dependency-regression-identity-76). It binds Main0db1b36 and the unchanged foundation graph; experimental broad dependency locks are rejected. It
+retains native security image checks and full auth/UI negatives, and adds actual
+RabbitMQ adapter regression in both variants. Earlier experiments below remain
+unchanged historical cases; their vulnerable baseline is never retargeted.
+
 ## Current database source qualification — Identity #58
 
-The dependency workflow selects `database-2026-11-19`. It retains the immutable
+The historical database qualification selects `database-2026-11-19`. It retains the immutable
 security baseline `68e1fafce35e7e931ee0e7c65b5c6e0b4ccf8e8b` and the existing
 `security-audit` behavior comparison. The candidate must also descend from
 accepted Main `1ea85e1a8a369e2f2a2c7271cfa0a05cc6742f98`. Its new manifest/lock

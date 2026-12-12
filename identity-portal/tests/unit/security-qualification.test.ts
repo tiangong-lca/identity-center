@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { execFileSync } from 'node:child_process'
+import { gunzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { qualificationCase, assertQualificationManifest, assertQualificationVersions } from '../auth-compatibility/qualification-case.mjs'
 import { eslintConfigCase, frameworkPatchCase, securityInputsForCase } from '../auth-compatibility/framework-patch.mjs'
@@ -55,7 +56,8 @@ it('keeps the framework patch separate from the original security case and binds
   const current = securityInputsForCase(databaseCase, historic)
   for (const file of Object.keys(before.candidateHashes)) {
     if (file === 'identity-portal/package.json' || file === 'identity-portal/pnpm-lock.yaml') {
-      const actual = fs.readFileSync(path.resolve(__dirname, '../../..', file))
+      const retained = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../auth-compatibility/fixtures/manifest-database-case.json'), 'utf8'))
+      const actual = file.endsWith('package.json') ? Buffer.from(retained.manifest) : gunzipSync(Buffer.from(retained.lockGzipBase64, 'base64'))
       expect(current.candidateHashes[file]).toBe(createHash('sha256').update(actual).digest('hex'))
       expect(current.candidateHashes[file]).not.toBe(before.candidateHashes[file])
     } else {
