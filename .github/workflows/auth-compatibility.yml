@@ -41,7 +41,20 @@ jobs:
   auth-compatibility:
     env:
       AUTH_PROOF_CASE: queue-dependencies-2026-12-12
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{
+        (
+          github.repository == 'tiangong-lca/identity-center' &&
+          github.repository_id == '1286702213' &&
+          github.repository_owner_id == '327771381' &&
+          github.actor != 'dependabot[bot]' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]' &&
+          contains(format(',{0},', vars.CI_LOCAL_PLATFORMS), ',linux-kvm,')
+        ) && fromJSON(format('["self-hosted","tg-identity-center-linux-kvm","tg-run-{0}-{1}"]', github.run_id, github.run_attempt))
+        || 'ubuntu-24.04'
+      }}
     timeout-minutes: 45
     defaults:
       run:
