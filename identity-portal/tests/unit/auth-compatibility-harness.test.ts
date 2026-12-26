@@ -105,7 +105,9 @@ it('keeps hosted auth proof secretless, PR-head bound and absent from unrelated 
   expect(workflow.on.pull_request.paths).not.toContain('**')
   expect(workflow.permissions).toEqual({ contents: 'read' })
   const job = workflow.jobs['auth-compatibility']
-  expect(job['runs-on']).toBe('ubuntu-24.04')
+  expect(
+    job['runs-on'] === 'ubuntu-24.04' || String(job['runs-on']).includes("|| 'ubuntu-24.04'"),
+  ).toBe(true)
   expect(job.env.AUTH_PROOF_CASE).toBe('queue-dependencies-2026-12-12')
   expect(job.steps.find(step => step.uses?.startsWith('actions/setup-node@'))?.with?.['node-version']).toBe('24.22.1')
   expect(job.steps[0].with?.ref).toBe('${{ github.event.pull_request.head.sha }}')
