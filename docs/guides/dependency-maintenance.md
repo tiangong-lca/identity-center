@@ -11,9 +11,9 @@ checkPaths:
   - .github/dependabot.yml
   - identity-portal/pnpm-lock.yaml
   - docs/guides/dependency-maintenance.md
-lastReviewedAt: 2026-12-12
-lastReviewedCommit: 9e2613f71c8a16c467ad49353942d98f4fd53f7c
-lastReviewedNote: "Identity #80 reviewed the eligible queue-only delta on exact auth origin 9e2613f, preserving all auth records, 956/957 unrelated lock records, historical/current case identities, identity/image assertions and mandatory hosted proof."
+lastReviewedAt: "2026-12-29"
+lastReviewedCommit: "807c7cf6017d235937ded17a99a3632d9dba4498"
+lastReviewedNote: "Ignored esbuild>=0.19 in Dependabot config due to drizzle-kit transitive pin and added fast pre-push hook."
 ---
 
 # Dependency maintenance

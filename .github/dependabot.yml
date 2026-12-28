@@ -16,6 +16,9 @@ updates:
       # Pinned by pnpm patchedDependencies ("monaco-editor@0.55.1" in identity-portal/pnpm-workspace.yaml for #46);
       # revisit when intentionally upgrading monaco-editor and re-verifying its patch/worker behavior, or on security advisory (#61).
       - dependency-name: "monaco-editor"
+      # Transitive pin via drizzle-kit@^0.31.11 (esbuild@0.18.20); Dependabot run 51918465308 fails with security_update_not_possible until drizzle-kit upgrades.
+      - dependency-name: "esbuild"
+        versions: [">=0.19.0"]
     groups:
       react-next:
         applies-to: version-updates
