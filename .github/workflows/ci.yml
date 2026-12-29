@@ -48,7 +48,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
-          cache: pnpm
+          package-manager-cache: ${{ runner.environment == 'github-hosted' }}
+          cache: ${{ runner.environment == 'github-hosted' && 'pnpm' || '' }}
           cache-dependency-path: identity-portal/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
